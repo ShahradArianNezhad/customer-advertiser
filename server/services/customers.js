@@ -90,7 +90,10 @@ function deleteCustomer(id) {
 
 function getTreatments(customerId) {
   return db().prepare(
-    'SELECT * FROM treatments WHERE customer_id = ? ORDER BY date_performed DESC, id DESC'
+    `SELECT t.*,
+       EXISTS(SELECT 1 FROM treatment_photos WHERE treatment_id=t.id AND slot='before') AS before_photo,
+       EXISTS(SELECT 1 FROM treatment_photos WHERE treatment_id=t.id AND slot='after') AS after_photo
+     FROM treatments t WHERE customer_id = ? ORDER BY date_performed DESC, id DESC`
   ).all(customerId);
 }
 

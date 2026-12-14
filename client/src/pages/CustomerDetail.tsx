@@ -204,6 +204,11 @@ export default function CustomerDetail() {
                     <span>{formatDate(tr.date_performed)}</span>
                     {tr.specialist && <span>{t('detail.by')} {tr.specialist}</span>}
                   </div>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {(['before', 'after'] as const).map(slot => <PhotoSlot key={slot} id={tr.id} slot={slot} exists={!!tr[`${slot}_photo`]}
+                      onSaved={() => setData(prev => prev && ({ ...prev, treatments: prev.treatments.map(item =>
+                        item.id === tr.id ? { ...item, [`${slot}_photo`]: 1 } : item) }))} />)}
+                  </div>
                   {tr.notes && <p className="text-xs text-ink-500 mt-2 italic">{tr.notes}</p>}
                 </div>
                 <div className="flex gap-1 shrink-0">
@@ -518,4 +523,38 @@ function AdjustPointsModal({ open, onClose, customerId, onSaved }: {
       </div>
     </Modal>
   );
+}
+
+function PhotoSlot({ id, slot, exists, onSaved }: { id: number; slot: 'before' | 'after'; exists: boolean; onSaved: () => void }) {
+  const [revision, setRevision] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const path = `/api/customers/treatments/${id}/photos/${slot}`;
+  const title = t(`photo.${slot}`);
+  async function upload(file: File) {
+    setError('');
+    if (file.size > 10 * 1024 * 1024 || !['image/jpeg', 'image/png'].includes(file.type)) {
+      setError(t('photo.formats')); return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch(path, { method: 'PUT', body: file, credentials: 'include' });
+      if (!res.ok) throw new Error();
+      setRevision(v => v + 1);
+      onSaved();
+    } catch { setError(t('photo.failed')); }
+    finally { setBusy(false); }
+  }
+  return <div className="rounded-lg border border-dashed p-3 text-xs space-y-2">
+    <strong>{title}</strong>
+    {(exists || revision > 0) && <a href={path} target="_blank" rel="noreferrer"><img loading="lazy" src={`${path}?v=${revision}`} alt={title} className="mt-2 h-32 w-full object-contain" /></a>}
+    <label className="btn-secondary cursor-pointer relative focus-within:ring-2">
+      {t(busy ? 'photo.busy' : exists || revision ? 'photo.replace' : 'photo.upload')}
+      <input className="sr-only" aria-label={title} type="file" accept="image/jpeg,image/png" disabled={busy} onChange={e => {
+        const file = e.target.files?.[0]; e.target.value = ''; if (file) void upload(file);
+      }} />
+    </label>
+    <p className="text-ink-400">{t('photo.formats')}</p>
+    {error && <p role="alert" className="text-red-600">{error}</p>}
+  </div>;
 }

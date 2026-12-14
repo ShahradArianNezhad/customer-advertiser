@@ -84,6 +84,8 @@ export interface Customer {
 }
 
 export interface Treatment {
+  before_photo: number;
+  after_photo: number;
   id: number;
   customer_id: number;
   name: string;
