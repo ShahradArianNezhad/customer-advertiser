@@ -11,7 +11,7 @@
     "dev": "concurrently -k -n server,client -c blue,magenta \"npm:dev:server\" \"npm:dev:client\"",
     "build": "vite build --config client/vite.config.ts",
     "preview": "vite preview --config client/vite.config.ts --port 4173",
-    "test": "node --test server/tests",
+    "test": "node --test server/tests/*.test.js",
     "backup": "node server/scripts/backup.js"
   },
   "engines": {

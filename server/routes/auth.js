@@ -16,10 +16,10 @@ const loginSchema = zod.object({
 
 router.post('/login', asyncHandler(async (req, res) => {
   const parsed = loginSchema.safeParse(req.body || {});
-  if (!parsed.success) return res.status(400).json({ error: 'Username and password are required.' });
+  if (!parsed.success) return res.status(400).json({ error: 'نام کاربری و رمز عبور الزامی هستند.' });
   const { username, password } = parsed.data;
   const user = users.authenticate(username, password);
-  if (!user) return res.status(401).json({ error: 'Invalid username or password.' });
+  if (!user) return res.status(401).json({ error: 'نام کاربری یا رمز عبور اشتباه است.' });
   const token = users.signToken(user);
   res.cookie('token', token, {
     httpOnly: true,
@@ -51,11 +51,11 @@ const changeSchema = zod.object({
 
 router.post('/change-password', auth.requireAuth, asyncHandler(async (req, res) => {
   const parsed = changeSchema.safeParse(req.body || {});
-  if (!parsed.success) return res.status(400).json({ error: 'Current and new password (min 6 chars) required.' });
+  if (!parsed.success) return res.status(400).json({ error: 'رمز عبور فعلی و جدید (حداقل ۶ کاراکتر) الزامی است.' });
   const { current, next } = parsed.data;
   const u = users.getByUsername(req.user.username);
   if (!u || !require('../lib/auth').verifyPassword(current, u.password_hash)) {
-    return res.status(400).json({ error: 'Current password is incorrect.' });
+    return res.status(400).json({ error: 'رمز عبور فعلی اشتباه است.' });
   }
   users.updateUser(u.id, { password: next });
   audit.logAudit({ user: req.user, action: 'change_password', entity: 'user', entityId: u.id, ip: req.ip });

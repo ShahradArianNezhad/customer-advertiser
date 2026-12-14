@@ -33,10 +33,10 @@ function requireAuth(req, res, next) {
   const token = getTokenFromRequest(req);
   const payload = token ? verifyToken(token) : null;
   if (!payload || isTokenRevoked(payload)) {
-    return res.status(401).json({ error: 'Authentication required.' });
+    return res.status(401).json({ error: 'احراز هویت لازم است.' });
   }
   const user = db().prepare('SELECT id, username, full_name, role, active FROM users WHERE id = ?').get(payload.id);
-  if (!user || !user.active) return res.status(401).json({ error: 'Account is inactive or not found.' });
+  if (!user || !user.active) return res.status(401).json({ error: 'حساب غیرفعال است یا یافت نشد.' });
   req.user = user;
   next();
 }
@@ -45,7 +45,7 @@ function requireAuth(req, res, next) {
 function requireAdmin(req, res, next) {
   requireAuth(req, res, () => {
     if (req.user.role !== 'admin') {
-      return res.status(403).json({ error: 'Administrator access required.' });
+      return res.status(403).json({ error: 'دسترسی مدیر لازم است.' });
     }
     next();
   });

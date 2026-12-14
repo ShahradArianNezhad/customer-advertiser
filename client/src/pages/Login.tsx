@@ -4,6 +4,7 @@ import { Gem, Lock, User as UserIcon } from 'lucide-react';
 import { useAuth } from '../auth';
 import { useToast } from '../toast';
 import { errorMessage } from '../lib/format';
+import { BRAND, t } from '../i18n';
 
 export default function Login() {
   const { login } = useAuth();
@@ -20,7 +21,7 @@ export default function Login() {
     setLoading(true);
     try {
       await login(username.trim(), password);
-      push('Welcome back!', 'success');
+      push(t('login.welcomeBack'), 'success');
       navigate('/');
     } catch (err) {
       setError(errorMessage(err));
@@ -38,20 +39,20 @@ export default function Login() {
             <Gem className="w-6 h-6" />
           </div>
           <div>
-            <p className="font-bold text-ink-800">Ziba Beauty Clinic</p>
-            <p className="text-xs text-ink-400">CRM & Loyalty Management</p>
+            <p className="font-bold text-ink-800">{BRAND.appName}</p>
+            <p className="text-xs text-ink-400">{BRAND.loginTagline}</p>
           </div>
         </div>
         <div>
           <h1 className="text-3xl font-semibold text-ink-800 leading-snug">
-            Run your clinic with<br />elegance and precision.
+            کلینیک زیبایی خود را<br />با وقار و دقت مدیریت کنید.
           </h1>
-          <p className="text-ink-400 mt-4 max-w-sm">
-            Manage customers, track treatments, automate loyalty rewards,
-            and run targeted SMS campaigns — all from one calm, professional workspace.
+          <p className="text-ink-500 mt-4 max-w-sm">
+            مدیریت مشتریان، پیگیری درمان‌ها، اعطای امتیازات وفاداری و اجرای
+            کمپین‌های پیامکی هدفمند — همگی در یک فضای آرام و حرفه‌ای.
           </p>
         </div>
-        <p className="text-xs text-ink-300">© 2026 Ziba Clinic · Local-first · Your data stays on this computer.</p>
+        <p className="text-xs text-ink-300">© ۱۴۰۴ {BRAND.identity} · محلی · داده‌های شما روی همین رایانه باقی می‌مانند.</p>
       </div>
 
       {/* Right login form */}
@@ -61,33 +62,35 @@ export default function Login() {
             <div className="w-11 h-11 rounded-2xl bg-rose-500 flex items-center justify-center text-white">
               <Gem className="w-6 h-6" />
             </div>
-            <p className="font-bold text-ink-800">Ziba Clinic CRM</p>
+            <p className="font-bold text-ink-800">{BRAND.identity}</p>
           </div>
-          <h2 className="text-xl font-semibold text-ink-800">Sign in</h2>
-          <p className="text-sm text-ink-400 mt-1">Enter your account credentials to continue.</p>
+          <h2 className="text-xl font-semibold text-ink-800">{t('login.signIn')}</h2>
+          <p className="text-sm text-ink-400 mt-1">{t('login.subtitle')}</p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label className="label">Username</label>
+              <label className="label">{t('login.username')}</label>
               <div className="relative">
-                <UserIcon className="w-4 h-4 text-ink-300 absolute left-3 top-1/2 -translate-y-1/2" />
+                <UserIcon className="w-4 h-4 text-ink-300 absolute right-3 top-1/2 -translate-y-1/2" />
                 <input
-                  className="input pl-9"
+                  dir="ltr"
+                  className="input pr-9 text-left"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="admin"
+                  placeholder="username"
                   autoFocus
                   required
                 />
               </div>
             </div>
             <div>
-              <label className="label">Password</label>
+              <label className="label">{t('login.password')}</label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-ink-300 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-ink-300 absolute right-3 top-1/2 -translate-y-1/2" />
                 <input
+                  dir="ltr"
                   type="password"
-                  className="input pl-9"
+                  className="input pr-9 text-left"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -103,12 +106,12 @@ export default function Login() {
             )}
 
             <button type="submit" disabled={loading} className="btn-primary w-full">
-              {loading ? 'Signing in…' : 'Sign in'}
+              {loading ? t('login.signingIn') : t('login.signIn')}
             </button>
           </form>
 
           <p className="text-xs text-ink-400 mt-6 text-center">
-            Default credentials: <span className="font-medium text-ink-500">admin / admin123</span>
+            {BRAND.appName} · {BRAND.sidebarTagline}
           </p>
         </div>
       </div>

@@ -78,7 +78,7 @@ function recomputeEarned(conn, customerId) {
   const insertEarn = d.prepare(
     `INSERT INTO loyalty_transactions
        (customer_id, type, amount, reason, reference, payment_id, created_at, created_by, balance_after)
-     VALUES (?, 'earn', ?, 'Points from payment', 'payment', ?, ?, NULL, 0)`
+     VALUES (?, 'earn', ?, 'امتیاز از پرداخت', 'payment', ?, ?, NULL, 0)`
   );
   for (const [pid, createdAt, pts] of earnRows) {
     insertEarn.run(customerId, pts, pid, createdAt);
@@ -94,7 +94,7 @@ function recomputeEarned(conn, customerId) {
   );
   for (const rule of bonusRules) {
     if (rule.type === 'spending_milestone' && lifetime >= Number(rule.threshold || 0)) {
-      insertBonus.run(customerId, Number(rule.points || 0), rule.label || 'Milestone bonus', `milestone:${rule.threshold}`, bonusAt);
+      insertBonus.run(customerId, Number(rule.points || 0), rule.label || 'پاداش نقطه عطف', `milestone:${rule.threshold}`, bonusAt);
     }
   }
 
@@ -103,7 +103,7 @@ function recomputeEarned(conn, customerId) {
   if (rvb.enabled) {
     const visits = d.prepare('SELECT COUNT(*) AS c FROM treatments WHERE customer_id = ?').get(customerId).c;
     if (visits >= Number(rvb.after_visits || 0)) {
-      insertBonus.run(customerId, Number(rvb.points || 0), 'Repeat visit bonus', 'repeat_visit', bonusAt);
+      insertBonus.run(customerId, Number(rvb.points || 0), 'پاداش مراجعه مجدد', 'repeat_visit', bonusAt);
     }
   }
 
@@ -115,7 +115,7 @@ function recomputeEarned(conn, customerId) {
 function manualAdjustment(conn, customerId, { type, amount, reason, createdBy }) {
   const d = conn || db();
   const amt = Math.floor(Number(amount));
-  if (isNaN(amt) || amt <= 0) throw new Error('Adjustment amount must be a positive number');
+  if (isNaN(amt) || amt <= 0) throw new Error('مقدار امتیاز باید عددی مثبت باشد');
   const signed = type === 'deduct' ? -amt : amt;
   const txType = type === 'deduct' ? 'deduct' : 'manual_add';
   d.prepare(
@@ -138,7 +138,7 @@ function awardBirthday(conn, customerId, year, cfgOverride) {
   d.prepare(
     `INSERT INTO loyalty_transactions
        (customer_id, type, amount, reason, reference, created_at, created_by, balance_after)
-     VALUES (?, 'birthday', ?, 'Birthday reward', ?, ?, NULL, 0)`
+     VALUES (?, 'birthday', ?, 'پاداش تولد', ?, ?, NULL, 0)`
   ).run(customerId, pts, ref, new Date().toISOString());
   return recalcBalance(d, customerId);
 }

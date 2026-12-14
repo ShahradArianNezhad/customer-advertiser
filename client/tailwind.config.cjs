@@ -38,7 +38,21 @@ module.exports = {
         }
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif']
+        // Persian-first font stack with robust system fallbacks for offline use.
+        sans: [
+          'Vazirmatn',
+          'IRANSans',
+          'Sahel',
+          'Tahoma',
+          'DejaVu Sans',
+          'Inter',
+          'ui-sans-serif',
+          'system-ui',
+          '-apple-system',
+          'Segoe UI',
+          'Roboto',
+          'sans-serif'
+        ]
       },
       boxShadow: {
         soft: '0 1px 3px rgba(60, 50, 40, 0.06), 0 1px 2px rgba(60, 50, 40, 0.04)',
@@ -57,11 +71,16 @@ module.exports = {
         'scale-in': {
           '0%': { opacity: '0', transform: 'scale(0.97)' },
           '100%': { opacity: '1', transform: 'scale(1)' }
+        },
+        'pulse-soft': {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.65' }
         }
       },
       animation: {
         'fade-in': 'fade-in 0.25s ease-out',
-        'scale-in': 'scale-in 0.18s ease-out'
+        'scale-in': 'scale-in 0.18s ease-out',
+        'pulse-soft': 'pulse-soft 2s ease-in-out infinite'
       }
     }
   },

@@ -29,7 +29,7 @@ router.put('/tiers', reqAdmin, asyncHandler(async (req, res) => {
     is_default: zod.boolean().optional()
   }));
   const parsed = schema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: 'Invalid tier configuration.' });
+  if (!parsed.success) return res.status(400).json({ error: 'پیکربندی سطح وفاداری نامعتبر است.' });
   const tiers = loyalty.saveTiers(parsed.data);
   res.json(tiers);
 })) ;
@@ -51,7 +51,7 @@ router.post('/preview', asyncHandler(async (req, res) => {
 router.post('/customers/:id/adjust', asyncHandler(async (req, res) => {
   const schema = zod.object({ type: zod.enum(['add', 'deduct']), amount: zod.number().min(0), reason: zod.string().optional() });
   const parsed = schema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: 'Invalid adjustment.' });
+  if (!parsed.success) return res.status(400).json({ error: 'تنظیم امتیاز نامعتبر است.' });
   const result = customers.adjustPoints(parseInt(req.params.id, 10), { ...parsed.data, createdBy: req.user.id });
   res.json(result);
 })) ;

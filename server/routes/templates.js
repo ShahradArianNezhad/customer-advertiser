@@ -22,7 +22,7 @@ router.get('/', asyncHandler(async (req, res) => {
 
 router.post('/', asyncHandler(async (req, res) => {
   const parsed = schema.safeParse(req.body || {});
-  if (!parsed.success) return res.status(400).json({ error: 'Name and content are required.' });
+  if (!parsed.success) return res.status(400).json({ error: 'نام و محتوا الزامی هستند.' });
   const info = db().prepare(
     'INSERT INTO sms_templates (name, content, created_at, created_by) VALUES (?, ?, ?, ?)'
   ).run(parsed.data.name, parsed.data.content, new Date().toISOString(), req.user.id);
@@ -33,10 +33,10 @@ router.post('/', asyncHandler(async (req, res) => {
 
 router.put('/:id', asyncHandler(async (req, res) => {
   const parsed = schema.partial().safeParse(req.body || {});
-  if (!parsed.success) return res.status(400).json({ error: 'Invalid template.' });
+  if (!parsed.success) return res.status(400).json({ error: 'قالب نامعتبر است.' });
   const id = parseInt(req.params.id, 10);
   const existing = db().prepare('SELECT * FROM sms_templates WHERE id = ?').get(id);
-  if (!existing) return res.status(404).json({ error: 'Template not found' });
+  if (!existing) return res.status(404).json({ error: 'قالب یافت نشد' });
   const fields = [];
   const params = [];
   if (parsed.data.name !== undefined) { fields.push('name = ?'); params.push(parsed.data.name); }

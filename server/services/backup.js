@@ -50,7 +50,7 @@ function backupPath(id) {
 // FIRST (so cached pages aren't written back over the restored file), stale
 // WAL/SHM companions are removed, the live file is replaced, and reopened.
 function restoreFromFile(filePath) {
-  if (!fs.existsSync(filePath)) throw new Error('Backup file not found: ' + filePath);
+  if (!fs.existsSync(filePath)) throw new Error('فایل پشتیبان یافت نشد: ' + filePath);
   const livePath = db.getDbPath();
   // Safety copy of current state before overwriting.
   const safety = livePath + '.pre-restore-' + Date.now();
@@ -70,7 +70,7 @@ function restoreFromFile(filePath) {
 
 function restoreFromId(id) {
   const p = backupPath(id);
-  if (!p) throw new Error('Backup not found');
+  if (!p) throw new Error('پشتیبان یافت نشد');
   return restoreFromFile(p);
 }
 

@@ -55,7 +55,7 @@ router.put('/:id', reqAdmin, asyncHandler(async (req, res) => {
 
 router.delete('/:id', reqAdmin, asyncHandler(async (req, res) => {
   const id = parseInt(req.params.id, 10);
-  if (id === req.user.id) return res.status(400).json({ error: 'You cannot delete your own account.' });
+  if (id === req.user.id) return res.status(400).json({ error: 'نمی‌توانید حساب خودتان را حذف کنید.' });
   users.deleteUser(id);
   audit.logAudit({ user: req.user, action: 'delete_user', entity: 'user', entityId: id, ip: req.ip });
   res.json({ ok: true });

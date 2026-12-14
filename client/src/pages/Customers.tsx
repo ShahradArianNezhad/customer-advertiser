@@ -1,18 +1,19 @@
 import { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Plus, Search, Users as UsersIcon, ChevronRight, Filter, X
+  Plus, Search, Users as UsersIcon, ChevronLeft, Filter, X
 } from 'lucide-react';
-import { api, type CustomerListResult, type CustomerStats } from '../api';
+import { api, type CustomerListResult } from '../api';
 import { formatCurrency, formatNumber, formatDate } from '../lib/format';
 import { Card, Loading, EmptyState, TierBadge } from '../components/ui';
 import { useToast } from '../toast';
 import { useSettings } from './settings';
+import { t } from '../i18n';
 
 const SORTS = [
-  { value: 'totalSpent', label: 'Total Spending' },
-  { value: 'visitCount', label: 'Number of Visits' },
-  { value: 'registration_date', label: 'Registration Date' }
+  { value: 'totalSpent', label: t('sort.totalSpent') },
+  { value: 'visitCount', label: t('sort.visitCount') },
+  { value: 'registration_date', label: t('sort.registration_date') }
 ];
 
 export default function Customers() {
@@ -55,7 +56,7 @@ export default function Customers() {
     setCreating(true);
     try {
       const c = await api.post<any>('/customers', { full_name: newName.trim(), phone: newPhone.trim() });
-      push(`Customer "${c.full_name}" created.`);
+      push(t('toast.customerCreated', { name: c.full_name }));
       setShowAdd(false); setNewName(''); setNewPhone('');
       load();
     } catch (e: any) {
@@ -70,11 +71,11 @@ export default function Customers() {
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-ink-800">Customers</h1>
-          <p className="text-sm text-ink-400">{data ? formatNumber(data.total) : 0} registered customers</p>
+          <h1 className="text-xl font-semibold text-ink-800">{t('customers.title')}</h1>
+          <p className="text-sm text-ink-400">{t('customers.count', { n: formatNumber(data ? data.total : 0) })}</p>
         </div>
         <button onClick={() => setShowAdd(true)} className="btn-primary">
-          <Plus className="w-4 h-4" /> Add Customer
+          <Plus className="w-4 h-4" /> {t('customers.addCustomer')}
         </button>
       </div>
 
@@ -82,10 +83,10 @@ export default function Customers() {
       <Card className="p-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex-1 min-w-[200px]">
-            <Search className="w-4 h-4 text-ink-300 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-ink-300 absolute start-3 top-1/2 -translate-y-1/2" />
             <input
-              className="input pl-9"
-              placeholder="Search by name or phone…"
+              className="input ps-9"
+              placeholder={t('customers.searchPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -94,24 +95,24 @@ export default function Customers() {
             onClick={() => setShowFilters((v) => !v)}
             className={`btn-secondary ${showFilters ? 'bg-rose-50 border-rose-300 text-rose-500' : ''}`}
           >
-            <Filter className="w-4 h-4" /> Filter
+            <Filter className="w-4 h-4" /> {t('common.filter')}
           </button>
           <select className="input w-auto" value={sort} onChange={(e) => setSort(e.target.value)}>
-            {SORTS.map((s) => <option key={s.value} value={s.value}>Sort: {s.label}</option>)}
+            {SORTS.map((s) => <option key={s.value} value={s.value}>{t('common.sort')}: {s.label}</option>)}
           </select>
           <button onClick={() => setOrder((o) => (o === 'desc' ? 'asc' : 'desc'))} className="btn-secondary">
-            {order === 'desc' ? 'Descending' : 'Ascending'}
+            {order === 'desc' ? t('customers.descending') : t('customers.ascending')}
           </button>
         </div>
 
         {showFilters && (
           <div className="flex items-center gap-2 mt-3 pt-3 border-t border-cream-200 animate-fade-in">
             <select className="input w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="">All statuses</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
+              <option value="">{t('customers.allStatuses')}</option>
+              <option value="active">{t('customers.active')}</option>
+              <option value="inactive">{t('customers.inactive')}</option>
             </select>
-            {(status) && <button onClick={() => setStatus('')} className="btn-ghost"><X className="w-4 h-4" /> Clear</button>}
+            {(status) && <button onClick={() => setStatus('')} className="btn-ghost"><X className="w-4 h-4" /> {t('common.clear')}</button>}
           </div>
         )}
       </Card>
@@ -119,20 +120,20 @@ export default function Customers() {
       {/* Table */}
       <Card className="overflow-hidden">
         {loading ? (
-          <Loading label="Loading customers…" />
+          <Loading label={t('common.loading')} />
         ) : !data || data.customers.length === 0 ? (
-          <EmptyState icon={<UsersIcon className="w-8 h-8" />} title="No customers found" hint="Try adjusting your search or add a new customer." />
+          <EmptyState icon={<UsersIcon className="w-8 h-8" />} title={t('customers.noCustomers')} hint={t('customers.noCustomersHint')} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-xs text-ink-400 border-b border-cream-200 bg-cream-50/50">
-                  <th className="text-left font-medium px-5 py-3">Customer</th>
-                  <th className="text-left font-medium px-5 py-3">Tier</th>
-                  <th className="text-right font-medium px-5 py-3">Points</th>
-                  <th className="text-right font-medium px-5 py-3">Spent</th>
-                  <th className="text-center font-medium px-5 py-3">Visits</th>
-                  <th className="text-left font-medium px-5 py-3">Last Visit</th>
+                  <th className="text-start font-medium px-5 py-3">{t('customers.customer')}</th>
+                  <th className="text-start font-medium px-5 py-3">{t('customers.tier')}</th>
+                  <th className="text-end font-medium px-5 py-3">{t('customers.points')}</th>
+                  <th className="text-end font-medium px-5 py-3">{t('customers.spent')}</th>
+                  <th className="text-center font-medium px-5 py-3">{t('customers.visits')}</th>
+                  <th className="text-start font-medium px-5 py-3">{t('customers.lastVisit')}</th>
                   <th className="px-5 py-3"></th>
                 </tr>
               </thead>
@@ -142,22 +143,22 @@ export default function Customers() {
                     <td className="px-5 py-3">
                       <Link to={`/customers/${c.id}`} className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-full bg-rose-100 flex items-center justify-center text-rose-600 font-semibold text-sm shrink-0">
-                          {c.full_name.charAt(0).toUpperCase()}
+                          {c.full_name.trim().charAt(0)}
                         </div>
                         <div className="min-w-0">
                           <p className="font-medium text-ink-700 hover:text-rose-500 truncate">{c.full_name}</p>
-                          <p className="text-xs text-ink-400">{c.phone}</p>
+                          <p className="text-xs text-ink-400" dir="ltr">{c.phone}</p>
                         </div>
                       </Link>
                     </td>
                     <td className="px-5 py-3"><TierBadge tier={c.stats.tier} /></td>
-                    <td className="px-5 py-3 text-right font-medium text-amber-600">{formatNumber(c.stats.balance)}</td>
-                    <td className="px-5 py-3 text-right text-ink-600">{formatCurrency(c.stats.totalSpent, currency, tomanToRial)}</td>
-                    <td className="px-5 py-3 text-center text-ink-500">{c.stats.visitCount}</td>
-                    <td className="px-5 py-3 text-ink-500">{c.stats.lastVisit ? formatDate(c.stats.lastVisit) : '—'}</td>
-                    <td className="px-5 py-3 text-right">
+                    <td className="px-5 py-3 text-end font-medium text-amber-600">{formatNumber(c.stats.balance)}</td>
+                    <td className="px-5 py-3 text-end text-ink-600">{formatCurrency(c.stats.totalSpent, currency, tomanToRial)}</td>
+                    <td className="px-5 py-3 text-center text-ink-500">{formatNumber(c.stats.visitCount)}</td>
+                    <td className="px-5 py-3 text-ink-500">{formatDate(c.stats.lastVisit)}</td>
+                    <td className="px-5 py-3 text-end">
                       <Link to={`/customers/${c.id}`} className="text-rose-500 hover:underline inline-flex items-center gap-0.5">
-                        View <ChevronRight className="w-4 h-4" />
+                        {t('common.view')} <ChevronLeft className="w-4 h-4" />
                       </Link>
                     </td>
                   </tr>
@@ -174,23 +175,23 @@ export default function Customers() {
           <div className="absolute inset-0 bg-ink-900/30" onClick={() => setShowAdd(false)} />
           <div className="relative w-full max-w-md bg-white rounded-2xl shadow-pop border border-cream-200 animate-scale-in p-6">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-base font-semibold text-ink-800">Add New Customer</h3>
+              <h3 className="text-base font-semibold text-ink-800">{t('customers.addNew')}</h3>
               <button onClick={() => setShowAdd(false)} className="text-ink-400 hover:text-ink-700 text-xl leading-none">×</button>
             </div>
             <div className="space-y-4">
               <div>
-                <label className="label">Full Name</label>
-                <input className="input" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. Sara Ahmadi" autoFocus />
+                <label className="label">{t('customers.fullName')}</label>
+                <input className="input" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={t('customers.nameExample')} autoFocus />
               </div>
               <div>
-                <label className="label">Phone Number</label>
-                <input className="input" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} placeholder="e.g. 09121234567" />
-                <p className="text-xs text-ink-400 mt-1">Phone numbers are unique — duplicates are prevented automatically.</p>
+                <label className="label">{t('customers.phoneNumber')}</label>
+                <input className="input" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} placeholder={t('customers.phoneExample')} />
+                <p className="text-xs text-ink-400 mt-1">{t('customers.phoneUnique')}</p>
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <button onClick={() => setShowAdd(false)} className="btn-secondary">Cancel</button>
+                <button onClick={() => setShowAdd(false)} className="btn-secondary">{t('common.cancel')}</button>
                 <button onClick={createCustomer} disabled={creating} className="btn-primary">
-                  {creating ? 'Creating…' : 'Create Customer'}
+                  {creating ? t('common.loading') : t('customers.createCustomer')}
                 </button>
               </div>
             </div>

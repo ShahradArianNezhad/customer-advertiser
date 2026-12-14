@@ -89,12 +89,13 @@ function buildContext(customer, stats) {
   const currency = settings.get('currency', 'Toman');
   const tomanToRial = settings.get('toman_to_rial', 10);
   const fmt = (v) => require('../lib/utils').formatCurrency(v, currency, tomanToRial);
+  const u = require('../lib/utils');
   return {
     name: customer.full_name,
-    points: stats.balance,
+    points: u.toPersianDigits(stats.balance),
     tier: stats.tier,
     total_spent: stats.totalSpent,
-    last_visit: stats.lastVisit ? stats.lastVisit.slice(0, 10) : '—'
+    last_visit: stats.lastVisit ? u.formatJalaliDate(stats.lastVisit.slice(0, 10)) : '—'
   };
 }
 
@@ -151,9 +152,9 @@ function listCampaigns() {
 async function sendCampaign(campaignId) {
   const d = db();
   const campaign = getCampaign(campaignId);
-  if (!campaign) throw new Error('Campaign not found');
+  if (!campaign) throw new Error('کمپین یافت نشد');
   if (campaign.status === 'sent' || campaign.status === 'sending') {
-    throw new Error('This campaign has already been sent (duplicate send prevented).');
+    throw new Error('این کمپین قبلاً ارسال شده است (جلوگیری از ارسال تکراری).');
   }
 
   const audience = buildAudience(campaign.audience_filters);
@@ -188,7 +189,7 @@ async function sendCampaign(campaignId) {
       updateRecipient.run('sent', result.messageId || null, null, now, row.id);
       sent += 1;
     } else {
-      updateRecipient.run('failed', null, (result && result.error) || 'Unknown error', now, row.id);
+      updateRecipient.run('failed', null, (result && result.error) || 'خطای ناشناخته', now, row.id);
       failed += 1;
     }
   }
@@ -221,7 +222,7 @@ async function processDueCampaigns() {
 // Send a single test SMS using the configured provider (real if not in test mode).
 async function testSend(phone, message) {
   const { provider, simulated } = sms.getDispatcher();
-  const result = await provider.send(phone, message || 'This is a test message from your clinic CRM.');
+  const result = await provider.send(phone, message || 'این یک پیام آزمایشی از سیستم مدیریت مشتریان کلینیک است.');
   return { ...result, simulated, phone };
 }
 

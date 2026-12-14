@@ -29,7 +29,7 @@ const filtersSchema = zod.object({
 // Estimate recipient audience size for given filters (no sending).
 router.post('/estimate', asyncHandler(async (req, res) => {
   const parsed = filtersSchema.safeParse(req.body || {});
-  if (!parsed.success) return res.status(400).json({ error: 'Invalid filters.' });
+  if (!parsed.success) return res.status(400).json({ error: 'فیلترهای نامعتبر.' });
   const audience = campaign.buildAudience(parsed.data);
   res.json({
     count: audience.total,
@@ -64,7 +64,7 @@ router.get('/', asyncHandler(async (req, res) => {
 
 router.get('/:id', asyncHandler(async (req, res) => {
   const c = campaign.getCampaign(parseInt(req.params.id, 10));
-  if (!c) return res.status(404).json({ error: 'Campaign not found' });
+  if (!c) return res.status(404).json({ error: 'کمپین یافت نشد' });
   res.json(c);
 })) ;
 

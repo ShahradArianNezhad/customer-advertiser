@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
-import { api, type User, type ApiError } from './api';
+import { api, ApiError, type User } from './api';
 
 interface AuthState {
   user: User | null;

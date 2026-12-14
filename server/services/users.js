@@ -26,12 +26,12 @@ function createUser({ username, password, full_name, role, active }, createdBy) 
   const d = db();
   const existing = getByUsername(username);
   if (existing) {
-    const err = new Error('Username already exists.');
+    const err = new Error('این نام کاربری قبلاً ثبت شده است.');
     err.code = 'DUPLICATE_USER';
     throw err;
   }
   if (!password || String(password).length < 6) {
-    const err = new Error('Password must be at least 6 characters.');
+    const err = new Error('رمز عبور باید حداقل ۶ کاراکتر باشد.');
     err.code = 'WEAK_PASSWORD';
     throw err;
   }
@@ -46,14 +46,14 @@ function createUser({ username, password, full_name, role, active }, createdBy) 
 function updateUser(id, { full_name, role, active, password }) {
   const d = db();
   const u = getUser(id);
-  if (!u) throw new Error('User not found');
+  if (!u) throw new Error('کاربر یافت نشد');
   const fields = [];
   const params = [];
   if (full_name !== undefined) { fields.push('full_name = ?'); params.push(full_name); }
   if (role !== undefined) { fields.push('role = ?'); params.push(role === 'admin' ? 'admin' : 'employee'); }
   if (active !== undefined) { fields.push('active = ?'); params.push(active ? 1 : 0); }
   if (password) {
-    if (String(password).length < 6) throw new Error('Password must be at least 6 characters.');
+    if (String(password).length < 6) throw new Error('رمز عبور باید حداقل ۶ کاراکتر باشد.');
     fields.push('password_hash = ?');
     params.push(hashPassword(password));
   }
@@ -69,7 +69,7 @@ function updateUser(id, { full_name, role, active, password }) {
 function deleteUser(id) {
   const d = db();
   const u = getUser(id);
-  if (!u) throw new Error('User not found');
+  if (!u) throw new Error('کاربر یافت نشد');
   d.prepare('DELETE FROM users WHERE id = ?').run(id);
   return { deleted: id };
 }

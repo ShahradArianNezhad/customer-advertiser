@@ -16,10 +16,10 @@ class KavenegarProvider {
 
   async send(to, message) {
     if (!this.apiKey) {
-      return { success: false, error: 'SMS provider API key is not configured.' };
+      return { success: false, error: 'کلید API ارائه‌دهنده پیامک پیکربندی نشده است.' };
     }
     if (!to) {
-      return { success: false, error: 'Missing recipient phone number.' };
+      return { success: false, error: 'شماره تلفن گیرنده وارد نشده است.' };
     }
     try {
       const body = new URLSearchParams();
@@ -44,30 +44,30 @@ class KavenegarProvider {
       }
       return {
         success: false,
-        error: (data && data.return && data.return.message) || `Provider error (HTTP ${res.status})`,
+        error: (data && data.return && data.return.message) || `خطای ارائه‌دهنده (HTTP ${res.status})`,
         raw: data
       };
     } catch (err) {
-      return { success: false, error: err.message || 'Network error contacting SMS provider.' };
+      return { success: false, error: err.message || 'خطای شبکه در ارتباط با ارائه‌دهنده پیامک.' };
     }
   }
 
   async testConnection() {
     if (!this.apiKey) {
-      return { success: false, error: 'SMS provider API key is not configured.' };
+      return { success: false, error: 'کلید API ارائه‌دهنده پیامک پیکربندی نشده است.' };
     }
     try {
       const res = await fetch(`${this.base}/account/info.json`);
       const data = await res.json().catch(() => ({}));
       if (data && data.return && data.return.status === 200) {
-        return { success: true, message: 'Connected to SMS provider successfully.' };
+        return { success: true, message: 'اتصال به ارائه‌دهنده پیامک با موفقیت برقرار شد.' };
       }
       return {
         success: false,
-        error: (data && data.return && data.return.message) || `Connection failed (HTTP ${res.status})`
+        error: (data && data.return && data.return.message) || `اتصال ناموفق بود (HTTP ${res.status})`
       };
     } catch (err) {
-      return { success: false, error: err.message || 'Network error contacting SMS provider.' };
+      return { success: false, error: err.message || 'خطای شبکه در ارتباط با ارائه‌دهنده پیامک.' };
     }
   }
 }
