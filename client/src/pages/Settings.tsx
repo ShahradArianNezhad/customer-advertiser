@@ -23,7 +23,12 @@ export default function SettingsPage() {
   const saveAll = async () => {
     setSaving(true);
     try {
-      await api.put('/settings', settings);
+      // Save the editable working copy, not the shared settings snapshot. The SMS
+      // API key is masked by the server; omit the mask so saving other fields
+      // doesn't replace the stored credential with the literal mask.
+      const payload: Partial<Settings> = { ...local };
+      if (payload.sms_api_key === '********') delete payload.sms_api_key;
+      await api.put('/settings', payload);
       await refresh();
       push(t('toast.settingsSaved'));
     } catch (e: any) {
