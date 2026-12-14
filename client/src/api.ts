@@ -145,7 +145,9 @@ export interface CustomerDetail {
 }
 
 export interface CustomerListResult {
-  customers: (Customer & { stats: CustomerStats })[];
+  // The list endpoint enriches each customer by spreading computed stats onto
+  // the customer record (unlike the detail endpoint, which nests `stats`).
+  customers: (Customer & CustomerStats)[];
   total: number;
 }
 

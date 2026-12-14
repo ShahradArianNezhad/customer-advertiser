@@ -151,11 +151,11 @@ export default function Customers() {
                         </div>
                       </Link>
                     </td>
-                    <td className="px-5 py-3"><TierBadge tier={c.stats.tier} /></td>
-                    <td className="px-5 py-3 text-end font-medium text-amber-600">{formatNumber(c.stats.balance)}</td>
-                    <td className="px-5 py-3 text-end text-ink-600">{formatCurrency(c.stats.totalSpent, currency, tomanToRial)}</td>
-                    <td className="px-5 py-3 text-center text-ink-500">{formatNumber(c.stats.visitCount)}</td>
-                    <td className="px-5 py-3 text-ink-500">{formatDate(c.stats.lastVisit)}</td>
+                    <td className="px-5 py-3"><TierBadge tier={c.tier} /></td>
+                    <td className="px-5 py-3 text-end font-medium text-amber-600">{formatNumber(c.balance)}</td>
+                    <td className="px-5 py-3 text-end text-ink-600">{formatCurrency(c.totalSpent, currency, tomanToRial)}</td>
+                    <td className="px-5 py-3 text-center text-ink-500">{formatNumber(c.visitCount)}</td>
+                    <td className="px-5 py-3 text-ink-500">{formatDate(c.lastVisit)}</td>
                     <td className="px-5 py-3 text-end">
                       <Link to={`/customers/${c.id}`} className="text-rose-500 hover:underline inline-flex items-center gap-0.5">
                         {t('common.view')} <ChevronLeft className="w-4 h-4" />
