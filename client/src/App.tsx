@@ -13,6 +13,7 @@ import Settings from './pages/Settings';
 import Users from './pages/Users';
 import Audit from './pages/Audit';
 import Backups from './pages/Backups';
+import Appointments from './pages/Appointments';
 import { BRAND, t } from './i18n';
 import type { ReactNode } from 'react';
 
@@ -46,6 +47,7 @@ function AppRoutes() {
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
       <Route path="/" element={<RequireAuth><Dashboard /></RequireAuth>} />
       <Route path="/customers" element={<RequireAuth><Customers /></RequireAuth>} />
+      <Route path="/appointments" element={<RequireAuth><Appointments /></RequireAuth>} />
       <Route path="/customers/:id" element={<RequireAuth><CustomerDetail /></RequireAuth>} />
       <Route path="/campaigns" element={<RequireAuth><Campaigns /></RequireAuth>} />
       <Route path="/templates" element={<RequireAuth><Templates /></RequireAuth>} />

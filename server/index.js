@@ -23,6 +23,7 @@ const templateRoutes = require('./routes/templates');
 const userRoutes = require('./routes/users');
 const auditRoutes = require('./routes/audit');
 const backupRoutes = require('./routes/backup');
+const appointmentRoutes = require('./routes/appointments');
 
 const campaign = require('./services/campaign');
 const customers = require('./services/customers');
@@ -51,6 +52,7 @@ function buildApp() {
   app.use('/api/users', userRoutes);
   app.use('/api/audit', auditRoutes);
   app.use('/api/backups', backupRoutes);
+  app.use('/api/appointments', appointmentRoutes);
 
   // Serve built frontend (production). In dev, Vite serves the client instead.
   const dist = path.join(__dirname, '..', 'client', 'dist');
