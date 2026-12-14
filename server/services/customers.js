@@ -64,7 +64,12 @@ function updateCustomer(id, data) {
     registration_date: 'registration_date', notes: 'notes', status: 'status'
   };
   for (const [k, col] of Object.entries(map)) {
-    if (data[k] !== undefined) { fields.push(`${col} = ?`); params.push(data[k]); }
+    if (data[k] !== undefined) {
+      fields.push(`${col} = ?`);
+      // Optional fields are stored as NULL when cleared/omitted.
+      const optional = k === 'email' || k === 'date_of_birth';
+      params.push(optional ? (data[k] || null) : data[k]);
+    }
   }
   if (data.consent_sms !== undefined) { fields.push('consent_sms = ?'); params.push(data.consent_sms ? 1 : 0); }
   if (data.opt_out !== undefined) { fields.push('opt_out = ?'); params.push(data.opt_out ? 1 : 0); }
