@@ -204,3 +204,13 @@ Backups are stored in `data/backups/`.
 ## 📄 License
 
 Provided as-is for local clinic use.
+
+
+## Start in development mode
+
+Use the one-click launcher for your platform from the repository folder:
+
+- **Windows:** double-click `Start-Dev.bat` (or run it from Command Prompt).
+- **Linux:** run `./start-dev.sh` from a terminal. If needed, mark it executable with `chmod +x start-dev.sh`.
+
+The launcher installs the locked npm dependencies with `npm ci` the first time, then starts the API and Vite frontend with `npm run dev`. Keep its terminal open; press **Ctrl+C** to stop. Vite listens on port 5173 on all network interfaces and prints its Local and Network URLs.
