@@ -93,25 +93,27 @@ export default function Dashboard() {
 
         <Card>
           <CardHeader title={t('dashboard.popularTreatments')} subtitle={t('dashboard.popularTreatmentsSub')} />
-          <div className="p-5 h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={popular} dataKey="count" nameKey="name" innerRadius={45} outerRadius={75} paddingAngle={2}>
-                  {popular.map((_, i) => (
-                    <Cell key={i} fill={TREATMENT_COLORS[i % TREATMENT_COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #f3e9dd', fontSize: 12 }} />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="space-y-1.5 mt-3">
+          <div className="p-5 flex flex-col gap-3">
+            <div className="h-56 sm:h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={popular} dataKey="count" nameKey="name" innerRadius={45} outerRadius={75} paddingAngle={2}>
+                    {popular.map((_, i) => (
+                      <Cell key={i} fill={TREATMENT_COLORS[i % TREATMENT_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #f3e9dd', fontSize: 12 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="space-y-1.5">
               {popular.slice(0, 5).map((tr, i) => (
-                <div key={tr.name} className="flex items-center justify-between text-xs">
-                  <span className="flex items-center gap-2 text-ink-600">
-                    <span className="w-2.5 h-2.5 rounded-full" style={{ background: TREATMENT_COLORS[i % TREATMENT_COLORS.length] }} />
-                    {tr.name}
+                <div key={tr.name} className="flex items-center justify-between text-xs gap-2">
+                  <span className="flex items-center gap-2 text-ink-600 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: TREATMENT_COLORS[i % TREATMENT_COLORS.length] }} />
+                    <span className="truncate">{tr.name}</span>
                   </span>
-                  <span className="text-ink-400">{formatNumber(tr.count)}</span>
+                  <span className="text-ink-400 shrink-0">{formatNumber(tr.count)}</span>
                 </div>
               ))}
             </div>
@@ -185,7 +187,7 @@ export default function Dashboard() {
           subtitle={t('dashboard.inactiveSub')}
           action={<TrendingDown className="w-4 h-4 text-ink-300" />}
         />
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto scroll-x">
           <table className="w-full text-sm min-w-[560px] md:min-w-0">
             <thead>
               <tr className="text-xs text-ink-400 border-b border-cream-200">

@@ -56,8 +56,10 @@ export default function Layout({ children }: { children: ReactNode }) {
   // First character of the (possibly Persian) name for the avatar.
   const initial = (user?.full_name && user.full_name.trim().charAt(0)) || 'ک';
 
+  // On mobile the document scrolls natively (min-h-screen); on desktop the
+  // shell is fixed to the viewport and the main column scrolls internally.
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex min-h-screen md:h-screen md:overflow-hidden flex-col">
       {/* Sidebar (desktop only) */}
       <aside className="hidden md:flex w-60 shrink-0 bg-cream-50 border-s border-cream-200 flex-col">
         <div className="flex items-center gap-2.5 px-5 h-16 border-b border-cream-200">
@@ -101,7 +103,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main */}
-      <main className="flex-1 overflow-y-auto pb-20 md:pb-0">
+      <main className="flex-1 md:overflow-y-auto pb-24 md:pb-0 scroll-area">
         <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">{children}</div>
       </main>
 

@@ -8,9 +8,13 @@
     -moz-osx-font-smoothing: grayscale;
   }
   html,
-  body,
-  #root {
+  body {
     height: 100%;
+  }
+  /* Let the document grow and scroll natively on mobile instead of pinning
+     everything to a fixed viewport-height flex box. */
+  #root {
+    min-height: 100%;
   }
   body {
     @apply bg-cream-100 text-ink-700 font-sans antialiased;
@@ -96,6 +100,19 @@
   body {
     overscroll-behavior-y: none;
   }
+}
+
+/* Nested scroll areas: smooth momentum scrolling on iOS and, for
+   horizontal-only scrollers, allow vertical drags to chain to the page
+   so scrolling the page from inside a table still feels natural on mobile. */
+.scroll-area {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+.scroll-x {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-x;
 }
 
 /* Responsive modal footer: stacked, full-width buttons on phones,
