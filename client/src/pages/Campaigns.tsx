@@ -52,7 +52,7 @@ export default function Campaigns() {
 
   return (
     <div className="space-y-5 animate-fade-in">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-semibold text-ink-800">{t('campaigns.title')}</h1>
           <p className="text-sm text-ink-400">{t('campaigns.subtitle')}</p>
@@ -64,7 +64,7 @@ export default function Campaigns() {
         {loading ? <Loading label={t('common.loading')} /> :
           campaigns.length === 0 ? <EmptyState icon={<MessageSquare className="w-8 h-8" />} title={t('campaigns.noCampaigns')} hint={t('campaigns.createFirst')} /> :
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[640px] md:min-w-0">
               <thead>
                 <tr className="text-xs text-ink-400 border-b border-cream-200 bg-cream-50/50">
                   <th className="text-start font-medium px-5 py-3">{t('campaigns.campaign')}</th>

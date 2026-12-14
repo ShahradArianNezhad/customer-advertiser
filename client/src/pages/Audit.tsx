@@ -51,7 +51,7 @@ export default function Audit() {
         {loading ? <Loading label={t('common.loading')} /> :
           filtered.length === 0 ? <EmptyState icon={<ScrollText className="w-8 h-8" />} title={t('audit.noLogs')} hint={t('audit.logsAppear')} /> :
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[560px] md:min-w-0">
               <thead>
                 <tr className="text-xs text-ink-400 border-b border-cream-200 bg-cream-50/50">
                   <th className="text-start font-medium px-5 py-3">{t('audit.time')}</th>

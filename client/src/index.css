@@ -81,3 +81,42 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #eeb0a6;
 }
+
+/* ---- Mobile / phone experience ---- */
+@layer base {
+  /* Prevent iOS from zooming on input focus and from blowing up font sizes. */
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  /* Remove the default tap flash on touch devices. */
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+
+/* Responsive modal footer: stacked, full-width buttons on phones,
+   inline (right-aligned) on larger screens. */
+.modal-footer {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-top: 1px solid #f3e9dd;
+}
+.modal-footer > * {
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .modal-footer {
+    flex-direction: row;
+    justify-content: flex-end;
+    padding: 1.25rem;
+  }
+  .modal-footer > * {
+    width: auto;
+  }
+}

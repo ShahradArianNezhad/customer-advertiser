@@ -47,7 +47,7 @@ export default function Users() {
 
   return (
     <div className="space-y-5 animate-fade-in">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-semibold text-ink-800">{t('users.title')}</h1>
           <p className="text-sm text-ink-400">{t('users.subtitle')}</p>
@@ -59,7 +59,7 @@ export default function Users() {
         {loading ? <Loading label={t('common.loading')} /> :
           users.length === 0 ? <EmptyState icon={<UsersIcon className="w-8 h-8" />} title={t('users.noUsers')} /> :
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[560px] md:min-w-0">
               <thead>
                 <tr className="text-xs text-ink-400 border-b border-cream-200 bg-cream-50/50">
                   <th className="text-start font-medium px-5 py-3">{t('users.name')}</th>

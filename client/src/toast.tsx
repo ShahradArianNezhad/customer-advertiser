@@ -26,7 +26,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ push }}>
       {children}
-      <div className="fixed bottom-6 end-6 z-50 flex flex-col gap-2 pointer-events-none">
+      <div className="fixed bottom-20 end-4 z-50 flex flex-col gap-2 pointer-events-none md:bottom-6 md:end-6">
         {toasts.map((t) => {
           const Icon = t.type === 'success' ? CheckCircle2 : t.type === 'error' ? AlertCircle : Info;
           const color =

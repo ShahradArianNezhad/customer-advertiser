@@ -69,7 +69,7 @@ export default function Customers() {
   return (
     <div className="space-y-5 animate-fade-in">
       {/* Header */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-semibold text-ink-800">{t('customers.title')}</h1>
           <p className="text-sm text-ink-400">{t('customers.count', { n: formatNumber(data ? data.total : 0) })}</p>
@@ -82,7 +82,7 @@ export default function Customers() {
       {/* Search & filter bar */}
       <Card className="p-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative flex-1 min-w-[200px]">
+          <div className="relative flex-1 min-w-[160px] w-full sm:w-auto">
             <Search className="w-4 h-4 text-ink-300 absolute start-3 top-1/2 -translate-y-1/2" />
             <input
               className="input ps-9"
@@ -124,8 +124,9 @@ export default function Customers() {
         ) : !data || data.customers.length === 0 ? (
           <EmptyState icon={<UsersIcon className="w-8 h-8" />} title={t('customers.noCustomers')} hint={t('customers.noCustomersHint')} />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <>
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-sm min-w-[680px]">
               <thead>
                 <tr className="text-xs text-ink-400 border-b border-cream-200 bg-cream-50/50">
                   <th className="text-start font-medium px-5 py-3">{t('customers.customer')}</th>
@@ -166,6 +167,31 @@ export default function Customers() {
               </tbody>
             </table>
           </div>
+
+          {/* Mobile cards */}
+          <div className="md:hidden divide-y divide-cream-200">
+            {data.customers.map((c) => (
+              <Link key={c.id} to={`/customers/${c.id}`} className="flex items-center gap-3 p-4 hover:bg-cream-50 active:bg-cream-100 transition-colors">
+                <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center text-rose-600 font-semibold text-sm shrink-0">
+                  {c.full_name.trim().charAt(0)}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-medium text-ink-700 truncate">{c.full_name}</p>
+                    <TierBadge tier={c.tier} />
+                  </div>
+                  <p className="text-xs text-ink-400" dir="ltr">{c.phone}</p>
+                  <div className="flex items-center gap-2.5 mt-1 text-xs text-ink-500">
+                    <span className="text-amber-600 font-medium">{formatNumber(c.balance)} {t('dashboard.pts')}</span>
+                    <span>{formatCurrency(c.totalSpent, currency, tomanToRial)}</span>
+                    <span>{formatNumber(c.visitCount)} {t('customers.visits')}</span>
+                  </div>
+                </div>
+                <ChevronLeft className="w-4 h-4 text-ink-300 shrink-0" />
+              </Link>
+            ))}
+          </div>
+          </>
         )}
       </Card>
 
