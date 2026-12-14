@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-cream-100 text-ink-700 font-sans antialiased;
+    margin: 0;
+  }
+  ::selection {
+    @apply bg-rose-200 text-ink-800;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white rounded-2xl shadow-card border border-cream-200;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium
+           transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed
+           focus:outline-none focus:ring-2 focus:ring-rose-200 focus:ring-offset-1;
+  }
+  .btn-primary {
+    @apply btn bg-rose-500 text-white hover:bg-rose-600 active:bg-rose-600;
+  }
+  .btn-secondary {
+    @apply btn bg-white text-ink-600 border border-cream-300 hover:bg-cream-50;
+  }
+  .btn-ghost {
+    @apply btn text-ink-500 hover:bg-cream-100;
+  }
+  .btn-danger {
+    @apply btn bg-red-50 text-red-600 border border-red-200 hover:bg-red-100;
+  }
+  .input {
+    @apply w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 text-sm text-ink-800
+           placeholder:text-ink-300 focus:outline-none focus:ring-2 focus:ring-rose-200 focus:border-rose-300
+           transition;
+  }
+  .label {
+    @apply block text-xs font-medium text-ink-500 mb-1.5;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium;
+  }
+  .badge-tier-Standard { @apply bg-ink-100 text-ink-600; }
+  .badge-tier-Silver { @apply bg-slate-100 text-slate-600; }
+  .badge-tier-Gold { @apply bg-amber-100 text-amber-700; }
+  .badge-tier-VIP { @apply bg-rose-100 text-rose-600; }
+  .badge-active { @apply bg-emerald-100 text-emerald-700; }
+  .badge-inactive { @apply bg-ink-100 text-ink-400; }
+  .badge-sent { @apply bg-emerald-100 text-emerald-700; }
+  .badge-draft { @apply bg-ink-100 text-ink-500; }
+  .badge-scheduled { @apply bg-blue-100 text-blue-600; }
+  .badge-failed { @apply bg-red-100 text-red-600; }
+  .badge-partial { @apply bg-amber-100 text-amber-700; }
+}
+
+/* Thin scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #e9d8c3;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #eeb0a6;
+}

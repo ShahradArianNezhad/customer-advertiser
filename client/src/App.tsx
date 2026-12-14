@@ -1,0 +1,68 @@
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './auth';
+import { ToastProvider } from './toast';
+import Layout from './components/Layout';
+import { Loading } from './components/ui';
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import Customers from './pages/Customers';
+import CustomerDetail from './pages/CustomerDetail';
+import Campaigns from './pages/Campaigns';
+import Templates from './pages/Templates';
+import Settings from './pages/Settings';
+import Users from './pages/Users';
+import Audit from './pages/Audit';
+import Backups from './pages/Backups';
+import type { ReactNode } from 'react';
+
+function RequireAuth({ children, admin }: { children: ReactNode; admin?: boolean }) {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Loading label="Checking your session…" />
+      </div>
+    );
+  }
+  if (!user) return <Navigate to="/login" replace />;
+  if (admin && user.role !== 'admin') return <Navigate to="/" replace />;
+  return <Layout>{children}</Layout>;
+}
+
+function AppRoutes() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Loading label="Loading Ziba Clinic CRM…" />
+      </div>
+    );
+  }
+
+  return (
+    <Routes>
+      <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
+      <Route path="/" element={<RequireAuth><Dashboard /></RequireAuth>} />
+      <Route path="/customers" element={<RequireAuth><Customers /></RequireAuth>} />
+      <Route path="/customers/:id" element={<RequireAuth><CustomerDetail /></RequireAuth>} />
+      <Route path="/campaigns" element={<RequireAuth><Campaigns /></RequireAuth>} />
+      <Route path="/templates" element={<RequireAuth><Templates /></RequireAuth>} />
+      <Route path="/settings" element={<RequireAuth admin><Settings /></RequireAuth>} />
+      <Route path="/users" element={<RequireAuth admin><Users /></RequireAuth>} />
+      <Route path="/audit" element={<RequireAuth admin><Audit /></RequireAuth>} />
+      <Route path="/backups" element={<RequireAuth admin><Backups /></RequireAuth>} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <ToastProvider>
+        <AppRoutes />
+      </ToastProvider>
+    </AuthProvider>
+  );
+}
