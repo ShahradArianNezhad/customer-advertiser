@@ -18,6 +18,17 @@ test('creates a customer and computes zero stats initially', () => {
   if (detail.customer.status !== 'active') throw new Error('expected active');
 });
 
+test('customer list exposes computed stats on each customer record', () => {
+  const c = customers.createCustomer({ full_name: 'List stats', phone: '09120000008' });
+  const result = analytics.getCustomersWithStats({ search: 'List stats' });
+  const listed = result.customers.find((row) => row.id === c.id);
+  if (!listed) throw new Error('customer missing from list');
+  if (listed.totalSpent !== 0 || listed.visitCount !== 0 || listed.balance !== 0) {
+    throw new Error('expected computed stats on the customer record');
+  }
+  if (listed.stats !== undefined) throw new Error('list stats should not be nested');
+});
+
 test('prevents duplicate phone numbers', () => {
   customers.createCustomer({ full_name: 'Reza Karimi', phone: '09120000002' });
   let threw = false;
