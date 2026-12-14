@@ -31,6 +31,73 @@ const statuses: Record<string, { label: string; cls: string }> = {
   no_show: { label: t('appointments.status.no_show'), cls: 'bg-rose-50 text-rose-700' },
 };
 
+// Height of one hour in the day timeline. Keeping this value in one place is
+// important: the grid rows, the absolute card positions and the card heights
+// must all agree or cards will visually overlap even when their time ranges
+// do not.
+const HOUR_HEIGHT = 80;
+const MIN_CARD_HEIGHT = 40;
+const LANE_COLORS = ['#c96b5d', '#d9a441', '#3b82f6', '#10b981', '#8b5cf6'];
+
+type LaidAppointment = { appointment: Appointment; lane: number; lanes: number };
+
+const toMinutes = (value: string) => {
+  const [h, m] = value.split(':').map(Number);
+  return h * 60 + m;
+};
+
+// A card is never shorter than MIN_CARD_HEIGHT, so very short appointments
+// occupy a little more vertical space than their exact duration. Lane
+// assignment uses this rendered length to keep cards from visually colliding.
+const cardHeight = (duration: number) =>
+  Math.max(MIN_CARD_HEIGHT - 1, duration / 60 * HOUR_HEIGHT - 1);
+const renderedMinutes = (appointment: Appointment) => cardHeight(appointment.duration) / HOUR_HEIGHT * 60;
+
+// Split the day into overlap clusters and assign each appointment to a lane.
+// Appointments that do not overlap share a cluster boundary and get a full
+// width card; genuinely overlapping appointments are placed side by side so
+// no card hides another.
+function layoutAppointments(appointments: Appointment[]): LaidAppointment[] {
+  const sorted = [...appointments].sort(
+    (a, b) => a.start_time.localeCompare(b.start_time) || a.id - b.id,
+  );
+  const result: LaidAppointment[] = [];
+  let cluster: Appointment[] = [];
+  let clusterEnd = -1;
+
+  const flush = () => {
+    if (!cluster.length) return;
+    const laneEnds: number[] = [];
+    const first = result.length;
+    for (const appointment of cluster) {
+      const start = toMinutes(appointment.start_time);
+      const end = start + renderedMinutes(appointment);
+      let lane = laneEnds.findIndex((laneEnd) => laneEnd <= start);
+      if (lane === -1) {
+        lane = laneEnds.length;
+        laneEnds.push(end);
+      } else {
+        laneEnds[lane] = end;
+      }
+      result.push({ appointment, lane, lanes: 1 });
+    }
+    const lanes = Math.max(1, laneEnds.length);
+    for (let i = first; i < result.length; i += 1) result[i].lanes = lanes;
+    cluster = [];
+    clusterEnd = -1;
+  };
+
+  for (const appointment of sorted) {
+    const start = toMinutes(appointment.start_time);
+    if (!Number.isFinite(start)) continue;
+    if (cluster.length && start >= clusterEnd) flush();
+    cluster.push(appointment);
+    clusterEnd = Math.max(clusterEnd, start + renderedMinutes(appointment));
+  }
+  flush();
+  return result;
+}
+
 export default function Appointments() {
   const [selected, setSelected] = useState(() => new Date());
   const [mode, setMode] = useState<'day' | 'week'>('week');
@@ -80,6 +147,10 @@ export default function Appointments() {
   };
   const today = dateKey(new Date());
   const dayItems = (key: string) => items.filter((item) => item.date === key);
+  const laidAppointments = useMemo(
+    () => layoutAppointments(dayItems(dateKey(selected))),
+    [items, selected],
+  );
 
   const create = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -206,10 +277,15 @@ export default function Appointments() {
                       <span>{fmt(d, { weekday: 'short' })}</span><span>{faNumber(appointments.length)}</span>
                     </button>
                     {appointments.length ? appointments.map((a) => (
-                      <button key={a.id} onClick={() => { setSelected(d); setMode('day'); }} className="w-full text-right rounded-lg bg-white border border-rose-100 p-2 mb-2 hover:border-rose-300">
-                        <span className="block text-xs font-semibold text-rose-600">{faDigits(a.start_time)} · {faNumber(a.duration)} {t('appointments.minuteUnit')}</span>
-                        <span className="block truncate text-xs text-ink-700 mt-1">{a.customer_name}</span>
-                        <span className="block truncate text-[11px] text-ink-400">{a.service}</span>
+                      <button key={a.id} onClick={() => { setSelected(d); setMode('day'); }} className="flex w-full items-start gap-2 text-right rounded-lg bg-white border border-rose-100 p-2 mb-2 hover:border-rose-300 hover:shadow-sm">
+                        <span className="min-w-0 flex-1 block">
+                          <span className="block text-xs font-semibold text-rose-600">{faDigits(a.start_time)} · {faNumber(a.duration)} {t('appointments.minuteUnit')}</span>
+                          <span className="block truncate text-xs text-ink-700 mt-1">{a.customer_name}</span>
+                          <span className="block truncate text-[11px] text-ink-400">{a.service}</span>
+                        </span>
+                        <span className="w-6 h-6 shrink-0 rounded-full bg-rose-100 text-rose-600 font-semibold text-[10px] flex items-center justify-center">
+                          {(a.customer_name || '?').trim().charAt(0) || '?'}
+                        </span>
                       </button>
                     )) : <p className="text-xs text-ink-300 py-2">{t('appointments.noAppointments')}</p>}
                   </div>
@@ -219,42 +295,34 @@ export default function Appointments() {
           ) : (
             <div className="relative" dir="ltr">
               {Array.from({ length: 13 }, (_, i) => i + 8).map((hour) => (
-                <div key={hour} className="grid grid-cols-[52px_1fr] min-h-[68px]">
+                <div key={hour} className="grid grid-cols-[52px_1fr] border-t border-cream-100" style={{ height: HOUR_HEIGHT }}>
                   <div className="text-xs text-ink-400 -mt-2">{faDigits(`${pad(hour)}:00`)}</div>
-                  <div className="border-t border-cream-100" />
+                  <div />
                 </div>
               ))}
               <div className="absolute inset-0 left-[52px] pointer-events-none" dir="rtl">
-                {dayItems(dateKey(selected)).map((a) => {
+                {laidAppointments.map(({ appointment: a, lane, lanes }) => {
                   const [h, m] = a.start_time.split(':').map(Number);
-                  const top = ((h - 8) * 60 + m) / 60 * 68;
-                  const end = new Date(`2000-01-01T${a.start_time}:00`);
-                  end.setMinutes(end.getMinutes() + a.duration);
+                  const top = ((h - 8) * 60 + m) / 60 * HOUR_HEIGHT;
+                  const height = cardHeight(a.duration);
+                  const compact = a.duration < 60;
                   return (
-                    <div key={a.id} className="pointer-events-auto absolute left-2 right-1 rounded-xl border-r-4 border-rose-400 bg-rose-50 p-3 shadow-sm" style={{ top: `${top}px`, minHeight: `${Math.max(62, a.duration / 60 * 68)}px` }}>
-                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
-                        <div>
-                          <p className="text-xs font-semibold text-rose-600">
-                            {faDigits(a.start_time)} – {faDigits(`${pad(end.getHours())}:${pad(end.getMinutes())}`)} <span className="text-ink-400">· {faNumber(a.duration)} {t('appointments.minuteUnit')}</span>
-                          </p>
-                          <p className="font-semibold text-ink-800 mt-1">{a.customer_name} <span className="font-normal text-ink-500">— {a.service}</span></p>
-                          <p className="text-xs text-ink-500 flex items-center gap-1 mt-1"><Phone size={12} />{faDigits(a.customer_phone)}{a.notes ? ` · ${a.notes}` : ''}</p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className={`rounded-full px-2 py-1 text-[11px] ${statuses[a.status]?.cls || 'bg-slate-100 text-slate-600'}`}>{statuses[a.status]?.label || a.status}</span>
-                          {['booked', 'confirmed'].includes(a.status) && (
-                            <button title={t('appointments.markCompleted')} aria-label={t('appointments.markCompleted')} onClick={() => changeStatus(a.id, 'completed')} className="p-1.5 bg-white border rounded-lg text-emerald-600"><Check size={15} /></button>
-                          )}
-                          <button title={t('appointments.cancel')} aria-label={t('appointments.cancel')} onClick={() => changeStatus(a.id, 'cancelled')} className="p-1.5 bg-white border rounded-lg text-ink-400"><X size={15} /></button>
-                          <button title={t('appointments.delete')} aria-label={t('appointments.delete')} onClick={async () => {
-                            if (confirm(t('appointments.deleteConfirm'))) {
-                              await api.del(`/appointments/${a.id}`);
-                              load();
-                            }
-                          }} className="p-1.5 bg-white border rounded-lg text-rose-400"><Trash2 size={15} /></button>
-                        </div>
-                      </div>
-                    </div>
+                    <AppointmentCard
+                      key={a.id}
+                      appointment={a}
+                      lane={lane}
+                      lanes={lanes}
+                      top={top}
+                      height={height}
+                      compact={compact}
+                      onStatus={changeStatus}
+                      onDelete={async (id) => {
+                        if (confirm(t('appointments.deleteConfirm'))) {
+                          await api.del(`/appointments/${id}`);
+                          load();
+                        }
+                      }}
+                    />
                   );
                 })}
               </div>
@@ -304,3 +372,100 @@ export default function Appointments() {
     </div>
   );
 }
+
+type AppointmentCardProps = {
+  appointment: Appointment;
+  lane: number;
+  lanes: number;
+  top: number;
+  height: number;
+  compact: boolean;
+  onStatus: (id: number, status: string) => void;
+  onDelete: (id: number) => void;
+};
+
+function AppointmentCard({
+  appointment: a,
+  lane,
+  lanes,
+  top,
+  height,
+  compact,
+  onStatus,
+  onDelete,
+}: AppointmentCardProps) {
+  const initial = (a.customer_name || '?').trim().charAt(0) || '?';
+  const laneColor = LANE_COLORS[lane % LANE_COLORS.length];
+  const width = 100 / lanes;
+  const left = lane * width;
+  const end = new Date(`2000-01-01T${a.start_time}:00`);
+  end.setMinutes(end.getMinutes() + a.duration);
+  const status = statuses[a.status] || { label: a.status, cls: 'bg-slate-100 text-slate-600' };
+  const showPhone = a.duration >= 45;
+
+  return (
+    <div
+      className="pointer-events-auto absolute overflow-hidden rounded-xl border border-rose-100 bg-white shadow-sm transition-shadow hover:shadow-md"
+      style={{
+        top,
+        height,
+        left: `calc(${left}% + 2px)`,
+        width: `calc(${width}% - 4px)`,
+        borderLeftWidth: 3,
+        borderLeftColor: laneColor,
+      }}
+    >
+      <div className={`flex h-full ${compact ? 'items-center gap-2 px-2.5 py-1' : 'flex-col justify-center gap-0.5 p-1.5'}`}>
+        {/* RTL flex order: avatar last so it sits on the left edge, actions first on the right. */}
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1">
+            {['booked', 'confirmed'].includes(a.status) && (
+              <button title={t('appointments.markCompleted')} aria-label={t('appointments.markCompleted')} onClick={() => onStatus(a.id, 'completed')} className="rounded-lg border border-cream-200 bg-white p-1 text-emerald-600 hover:bg-cream-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-rose-300"><Check size={14} /></button>
+            )}
+            <button title={t('appointments.cancel')} aria-label={t('appointments.cancel')} onClick={() => onStatus(a.id, 'cancelled')} className="rounded-lg border border-cream-200 bg-white p-1 text-ink-400 hover:bg-cream-50 hover:text-rose-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-rose-300"><X size={14} /></button>
+            <button title={t('appointments.delete')} aria-label={t('appointments.delete')} onClick={() => onDelete(a.id)} className="rounded-lg border border-cream-200 bg-white p-1 text-rose-400 hover:bg-cream-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-rose-300"><Trash2 size={14} /></button>
+          </div>
+          <div className="min-w-0 flex-1">
+            {compact ? (
+              <>
+                <p className="truncate text-xs font-semibold text-ink-800">{a.customer_name} <span className="font-normal text-ink-500">— {a.service}</span></p>
+                <p className="truncate text-[10px] text-ink-400">
+                  {faDigits(a.start_time)} · {faNumber(a.duration)} {t('appointments.minuteUnit')}
+                </p>
+                {showPhone && (
+                  <p className="flex items-center gap-1 text-[10px] text-ink-500">
+                    <Phone size={10} />
+                    <span className="truncate">{faDigits(a.customer_phone)}{a.notes ? ` · ${a.notes}` : ''}</span>
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="truncate text-[11px] font-semibold text-rose-600">
+                {faDigits(a.start_time)} – {faDigits(`${pad(end.getHours())}:${pad(end.getMinutes())}`)} <span className="font-normal text-ink-400">· {faNumber(a.duration)} {t('appointments.minuteUnit')}</span>
+              </p>
+            )}
+          </div>
+          <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] ${status.cls}`}>{status.label}</span>
+          <div className="h-7 w-7 shrink-0 rounded-full bg-rose-100 text-rose-600 font-semibold text-[11px] ring-1 ring-rose-200/70 flex items-center justify-center">
+            {initial}
+          </div>
+        </div>
+        {!compact && (
+          <>
+            <p className="truncate text-xs font-semibold text-ink-800">
+              {a.customer_name} <span className="font-normal text-ink-500">— {a.service}</span>
+            </p>
+            {showPhone && (
+              <p className="flex items-center gap-1 text-[11px] text-ink-500">
+                <Phone size={11} />
+                <span className="truncate">{faDigits(a.customer_phone)}{a.notes ? ` · ${a.notes}` : ''}</span>
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export { AppointmentCard, layoutAppointments };
