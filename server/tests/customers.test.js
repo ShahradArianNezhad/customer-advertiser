@@ -97,3 +97,37 @@ test('deleting a customer cascades treatments/payments', () => {
   customers.deleteCustomer(c.id);
   if (customers.getCustomer(c.id)) throw new Error('customer still exists');
 });
+
+// Regression: the edit-customer modal used to PUT the whole customer record
+// back (with email/date_of_birth as null and consent_sms/opt_out as 0/1), which
+// the zod schema rejected with 400 so saving did nothing.
+test('editing a customer profile via the API accepts the stored record shape', async () => {
+  const login = await request(ctx.base, 'POST', '/api/auth/login', {
+    body: { username: 'nahid', password: 'nahid123' }
+  });
+  const cookies = cookieFrom(login.setCookie);
+  const create = await request(ctx.base, 'POST', '/api/customers', {
+    cookies, body: { full_name: 'Edit Profile', phone: '09120000020' }
+  });
+  const id = create.data.id;
+
+  // Full record as returned by GET (null optional fields + integer flags).
+  const put = await request(ctx.base, 'PUT', `/api/customers/${id}`, {
+    cookies, body: { ...create.data, full_name: 'Edit Profile Renamed', consent_sms: 0, opt_out: 1 }
+  });
+  if (put.status !== 200) throw new Error('whole-record save failed: ' + put.status + ' ' + JSON.stringify(put.data));
+  if (put.data.full_name !== 'Edit Profile Renamed') throw new Error('name not updated');
+  if (put.data.consent_sms !== 0 || put.data.opt_out !== 1) throw new Error('flags not updated');
+
+  // Normalized client payload (booleans + empty strings for cleared fields).
+  const put2 = await request(ctx.base, 'PUT', `/api/customers/${id}`, {
+    cookies, body: {
+      full_name: 'Edit Profile Renamed', phone: '09120000020', email: '', date_of_birth: '',
+      status: 'active', consent_sms: true, opt_out: false, notes: 'updated'
+    }
+  });
+  if (put2.status !== 200) throw new Error('normalized save failed: ' + put2.status + ' ' + JSON.stringify(put2.data));
+  if (put2.data.consent_sms !== 1 || put2.data.opt_out !== 0) throw new Error('boolean flags not updated');
+  if (put2.data.email !== null || put2.data.date_of_birth !== null) throw new Error('cleared fields should be null');
+  if (put2.data.notes !== 'updated') throw new Error('notes not updated');
+});

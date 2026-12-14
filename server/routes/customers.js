@@ -12,16 +12,21 @@ const audit = require('../services/audit');
 const router = express.Router();
 router.use(reqAuth);
 
+// The database stores boolean flags as 0/1 integers, so clients editing a
+// customer record may send either booleans or those stored flags back.
+const boolFlag = zod.union([zod.boolean(), zod.literal(0), zod.literal(1)])
+  .transform((v) => (typeof v === 'boolean' ? v : v === 1));
+
 const customerSchema = zod.object({
   full_name: zod.string().min(1, 'نام الزامی است.'),
   phone: zod.string().min(9, 'شماره تلفن معتبر الزامی است.'),
-  email: zod.string().email().optional().or(zod.literal('')).optional(),
-  date_of_birth: zod.string().optional(),
+  email: zod.string().email().nullable().or(zod.literal('')).optional(),
+  date_of_birth: zod.string().nullable().optional(),
   registration_date: zod.string().optional(),
   notes: zod.string().optional(),
   status: zod.enum(['active', 'inactive']).optional(),
-  consent_sms: zod.boolean().optional(),
-  opt_out: zod.boolean().optional()
+  consent_sms: boolFlag.optional(),
+  opt_out: boolFlag.optional()
 });
 
 const treatmentSchema = zod.object({

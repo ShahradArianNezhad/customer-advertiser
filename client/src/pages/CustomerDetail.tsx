@@ -385,17 +385,38 @@ function EditProfileModal({ open, onClose, customer, onSaved }: {
 }) {
   const { push } = useToast();
   const [form, setForm] = useState(customer);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => { if (open) setForm(customer); }, [open, customer]);
 
   const save = async () => {
-    await api.put(`/customers/${customer.id}`, form);
-    push(t('toast.customerUpdated')); onSaved(); onClose();
+    if (saving) return;
+    setSaving(true);
+    try {
+      // Send only the editable fields (not the whole customer record with
+      // id/timestamps), and normalize empty optional fields to empty strings.
+      const payload = {
+        full_name: (form.full_name || '').trim(),
+        phone: (form.phone || '').trim(),
+        email: form.email || '',
+        date_of_birth: form.date_of_birth || '',
+        status: form.status,
+        consent_sms: !!form.consent_sms,
+        opt_out: !!form.opt_out,
+        notes: form.notes || ''
+      };
+      await api.put(`/customers/${customer.id}`, payload);
+      push(t('toast.customerUpdated')); onSaved(); onClose();
+    } catch (e: any) {
+      push(e.message, 'error');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <Modal open={open} onClose={onClose} title={t('detail.editCustomer')} size="md"
-      footer={<><button onClick={onClose} className="btn-secondary">{t('common.cancel')}</button><button onClick={save} className="btn-primary">{t('detail.saveChanges')}</button></>}>
+      footer={<><button onClick={onClose} className="btn-secondary">{t('common.cancel')}</button><button onClick={save} disabled={saving} className="btn-primary">{saving ? t('common.loading') : t('detail.saveChanges')}</button></>}>
       <div className="space-y-4">
         <div><label className="label">{t('customers.fullName')}</label><input className="input" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
         <div><label className="label">{t('customers.phoneNumber')}</label><input className="input" dir="ltr" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
