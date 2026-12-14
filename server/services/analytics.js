@@ -1,7 +1,8 @@
 'use strict';
 
 const db = require('../db/database').getDb;
-const { daysSince, startOfMonth } = require('../lib/utils');
+const utils = require('../lib/utils');
+const { daysSince, startOfMonth } = utils;
 const loyalty = require('./loyalty');
 
 // Detailed per-customer statistics, all derived from treatment & payment records.
@@ -100,9 +101,10 @@ function monthlyRevenueSeries(months = 12) {
       `SELECT COALESCE(SUM(ABS(amount)),0) AS s FROM payments
        WHERE type='refund' AND created_at >= ? AND created_at < ?`
     ).get(start, end).s;
+    const j = utils.gregorianToJalaliParts(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
     rows.push({
       month: `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`,
-      label: dt.toLocaleString('en-US', { month: 'short' }),
+      label: `${utils.JALALI_MONTHS[j.jm - 1]}`,
       revenue: Math.round((Number(paid) - Number(refunded)) || 0)
     });
   }

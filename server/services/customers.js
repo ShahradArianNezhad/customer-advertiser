@@ -5,7 +5,7 @@ const loyalty = require('./loyalty');
 const analytics = require('./analytics');
 const settings = require('./settings');
 
-const CATEGORIES_DEFAULT = ['General', 'Facial', 'Hair Removal', 'Injectables', 'Surgery', 'Skin', 'Body', 'Dental', 'Other'];
+const CATEGORIES_DEFAULT = ['عمومی', 'زیبایی پوست', 'لیزر', 'تزریقی', 'جراحی', 'پوست', 'بدن', 'دندان', 'سایر'];
 
 function findByPhone(phone) {
   return db().prepare('SELECT * FROM customers WHERE phone = ?').get(phone);
@@ -20,7 +20,7 @@ function createCustomer(data) {
   const d = db();
   const existing = findByPhone(data.phone);
   if (existing) {
-    const err = new Error('A customer with this phone number already exists.');
+    const err = new Error('مشتری‌ای با این شماره تلفن قبلاً ثبت شده است.');
     err.code = 'DUPLICATE_PHONE';
     throw err;
   }
@@ -48,11 +48,11 @@ function createCustomer(data) {
 function updateCustomer(id, data) {
   const d = db();
   const c = getCustomer(id);
-  if (!c) throw new Error('Customer not found');
+  if (!c) throw new Error('مشتری یافت نشد');
   if (data.phone && data.phone !== c.phone) {
     const clash = findByPhone(data.phone);
     if (clash && clash.id !== id) {
-      const err = new Error('Another customer with this phone number already exists.');
+      const err = new Error('مشتری دیگری با این شماره تلفن قبلاً ثبت شده است.');
       err.code = 'DUPLICATE_PHONE';
       throw err;
     }
@@ -80,7 +80,7 @@ function updateCustomer(id, data) {
 function deleteCustomer(id) {
   const d = db();
   const c = getCustomer(id);
-  if (!c) throw new Error('Customer not found');
+  if (!c) throw new Error('مشتری یافت نشد');
   // Cascading deletes handle treatments/payments/loyalty via foreign keys.
   d.prepare('DELETE FROM customers WHERE id = ?').run(id);
   return { deleted: id };
@@ -104,7 +104,7 @@ function getPayments(customerId) {
 function addTreatment(customerId, data) {
   const d = db();
   const customer = getCustomer(customerId);
-  if (!customer) throw new Error('Customer not found');
+  if (!customer) throw new Error('مشتری یافت نشد');
   const amount = Math.max(0, Number(data.amount_paid) || 0);
   const now = new Date().toISOString();
   const datePerformed = data.date_performed || now.slice(0, 10);
@@ -124,7 +124,7 @@ function addTreatment(customerId, data) {
       const pinfo = d.prepare(
         `INSERT INTO payments (customer_id, treatment_id, amount, type, method, description, created_at, created_by)
          VALUES (?, ?, ?, 'payment', ?, ?, ?, ?)`
-      ).run(customerId, treatmentId, amount, data.method || 'cash', data.description || `Treatment: ${data.name}`, now, data.createdBy || null);
+      ).run(customerId, treatmentId, amount, data.method || 'cash', data.description || `درمان: ${data.name}`, now, data.createdBy || null);
       d.prepare('UPDATE treatments SET payment_id = ? WHERE id = ?').run(pinfo.lastInsertRowid, treatmentId);
     }
     loyalty.recomputeEarned(d, customerId);
@@ -137,7 +137,7 @@ function addTreatment(customerId, data) {
 function updateTreatment(treatmentId, data) {
   const d = db();
   const t = d.prepare('SELECT * FROM treatments WHERE id = ?').get(treatmentId);
-  if (!t) throw new Error('Treatment not found');
+  if (!t) throw new Error('درمان یافت نشد');
   const now = new Date().toISOString();
   const newAmount = data.amount_paid !== undefined ? Math.max(0, Number(data.amount_paid) || 0) : t.amount_paid;
 
@@ -157,7 +157,7 @@ function updateTreatment(treatmentId, data) {
     if (t.payment_id) {
       if (newAmount > 0) {
         d.prepare('UPDATE payments SET amount = ?, method = ?, description = ? WHERE id = ?').run(
-          newAmount, data.method || 'cash', data.description || `Treatment: ${data.name || t.name}`, t.payment_id
+          newAmount, data.method || 'cash', data.description || `درمان: ${data.name || t.name}`, t.payment_id
         );
       } else {
         d.prepare('DELETE FROM payments WHERE id = ?').run(t.payment_id);
@@ -167,7 +167,7 @@ function updateTreatment(treatmentId, data) {
       const pinfo = d.prepare(
         `INSERT INTO payments (customer_id, treatment_id, amount, type, method, description, created_at, created_by)
          VALUES (?, ?, ?, 'payment', ?, ?, ?, ?)`
-      ).run(t.customer_id, treatmentId, newAmount, data.method || 'cash', data.description || `Treatment: ${data.name || t.name}`, now, data.createdBy || null);
+      ).run(t.customer_id, treatmentId, newAmount, data.method || 'cash', data.description || `درمان: ${data.name || t.name}`, now, data.createdBy || null);
       d.prepare('UPDATE treatments SET payment_id = ? WHERE id = ?').run(pinfo.lastInsertRowid, treatmentId);
     }
     loyalty.recomputeEarned(d, t.customer_id);
@@ -179,7 +179,7 @@ function updateTreatment(treatmentId, data) {
 function deleteTreatment(treatmentId) {
   const d = db();
   const t = d.prepare('SELECT * FROM treatments WHERE id = ?').get(treatmentId);
-  if (!t) throw new Error('Treatment not found');
+  if (!t) throw new Error('درمان یافت نشد');
   const txn = d.transaction(() => {
     if (t.payment_id) d.prepare('DELETE FROM payments WHERE id = ?').run(t.payment_id);
     d.prepare('DELETE FROM treatments WHERE id = ?').run(treatmentId);
@@ -193,7 +193,7 @@ function deleteTreatment(treatmentId) {
 function recordPayment(data) {
   const d = db();
   const customer = getCustomer(data.customer_id);
-  if (!customer) throw new Error('Customer not found');
+  if (!customer) throw new Error('مشتری یافت نشد');
   const amount = Math.max(0, Number(data.amount) || 0);
   const now = new Date().toISOString();
   const type = data.type === 'refund' ? 'refund' : 'payment';
@@ -213,7 +213,7 @@ function recordPayment(data) {
       if (deduct !== 0) {
         d.prepare(
           `INSERT INTO loyalty_transactions (customer_id, type, amount, reason, reference, payment_id, created_at, created_by, balance_after)
-           VALUES (?, 'deduct', ?, 'Refund adjustment', 'refund', ?, ?, NULL, 0)`
+           VALUES (?, 'deduct', ?, 'بازپرداخت', 'refund', ?, ?, NULL, 0)`
         ).run(data.customer_id, deduct, paymentId, now);
       }
     }
@@ -227,14 +227,14 @@ function recordPayment(data) {
 function refundPayment(paymentId, { amount, reason, createdBy } = {}) {
   const d = db();
   const p = d.prepare('SELECT * FROM payments WHERE id = ?').get(paymentId);
-  if (!p) throw new Error('Payment not found');
-  if (p.type === 'refund') throw new Error('This payment is already a refund.');
+  if (!p) throw new Error('پرداخت یافت نشد');
+  if (p.type === 'refund') throw new Error('این پرداخت قبلاً بازپرداخت شده است.');
   const refundAmount = Math.min(Math.abs(Number(amount) || p.amount), Math.abs(p.amount));
   const now = new Date().toISOString();
   const info = d.prepare(
     `INSERT INTO payments (customer_id, treatment_id, amount, type, method, description, created_at, created_by)
      VALUES (?, ?, ?, 'refund', ?, ?, ?, ?)`
-  ).run(p.customer_id, p.treatment_id, refundAmount, p.method, reason || 'Refund', now, createdBy || null);
+  ).run(p.customer_id, p.treatment_id, refundAmount, p.method, reason || 'بازپرداخت', now, createdBy || null);
   const rid = info.lastInsertRowid;
   const txn = d.transaction(() => {
     const cfg = settings.getLoyaltyConfig();
@@ -243,7 +243,7 @@ function refundPayment(paymentId, { amount, reason, createdBy } = {}) {
       d.prepare(
         `INSERT INTO loyalty_transactions (customer_id, type, amount, reason, reference, payment_id, created_at, created_by, balance_after)
          VALUES (?, 'deduct', ?, ?, 'refund', ?, ?, NULL, 0)`
-      ).run(p.customer_id, deduct, reason || 'Refund', rid, now);
+      ).run(p.customer_id, deduct, reason || 'بازپرداخت', rid, now);
     }
     loyalty.recomputeEarned(d, p.customer_id);
   });
@@ -253,7 +253,7 @@ function refundPayment(paymentId, { amount, reason, createdBy } = {}) {
 
 function adjustPoints(customerId, { type, amount, reason, createdBy }) {
   const customer = getCustomer(customerId);
-  if (!customer) throw new Error('Customer not found');
+  if (!customer) throw new Error('مشتری یافت نشد');
   const balance = loyalty.manualAdjustment(db(), customerId, { type, amount, reason, createdBy });
   return { balance, customer_id: customerId };
 }

@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
+import { t } from '../i18n';
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <div className={`card ${className}`}>{children}</div>;
@@ -17,7 +18,7 @@ export function CardHeader({ title, subtitle, action }: { title: string; subtitl
   );
 }
 
-export function Loading({ label = 'Loading…' }: { label?: string }) {
+export function Loading({ label = t('common.loading') }: { label?: string }) {
   return (
     <div className="flex items-center justify-center gap-2 py-10 text-ink-400 text-sm">
       <Loader2 className="w-4 h-4 animate-spin" /> {label}
@@ -64,9 +65,11 @@ export function Modal({
 
 export function StatusBadge({ status }: { status: string }) {
   const cls = `badge badge-${status}`;
-  return <span className={cls}>{status}</span>;
+  const label = t(`status.${status}`);
+  return <span className={cls}>{label === `status.${status}` ? status : label}</span>;
 }
 
 export function TierBadge({ tier }: { tier: string }) {
-  return <span className={`badge badge-tier-${tier}`}>{tier}</span>;
+  const label = t(`tier.${tier}`);
+  return <span className={`badge badge-tier-${tier}`}>{label === `tier.${tier}` ? tier : label}</span>;
 }

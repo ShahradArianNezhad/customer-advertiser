@@ -11,17 +11,17 @@ before(async () => { ctx = await startApp(); });
 after(async () => { await stopApp(ctx); });
 
 test('login fails with wrong credentials', async () => {
-  const res = await request(ctx.base, 'POST', '/api/auth/login', { body: { username: 'admin', password: 'wrong' } });
+  const res = await request(ctx.base, 'POST', '/api/auth/login', { body: { username: 'nahid', password: 'wrong' } });
   if (res.status !== 401) throw new Error('expected 401, got ' + res.status);
 });
 
 test('admin can log in and fetch own profile', async () => {
-  const res = await request(ctx.base, 'POST', '/api/auth/login', { body: { username: 'admin', password: 'admin123' } });
+  const res = await request(ctx.base, 'POST', '/api/auth/login', { body: { username: 'nahid', password: 'nahid123' } });
   if (res.status !== 200) throw new Error('login failed: ' + res.status);
   if (res.data.user.role !== 'admin') throw new Error('wrong role');
   adminCookie = cookieFrom(res.setCookie);
   const me = await request(ctx.base, 'GET', '/api/auth/me', { cookies: adminCookie });
-  if (me.status !== 200 || me.data.user.username !== 'admin') throw new Error('me failed');
+  if (me.status !== 200 || me.data.user.username !== 'nahid') throw new Error('me failed');
 });
 
 test('protected routes reject unauthenticated requests', async () => {

@@ -9,6 +9,7 @@ const cors = require('cors');
 const cookieParser = require('cookie-parser');
 
 const { initDatabase } = require('./db/database');
+require('./lib/zod-fa'); // Install Persian validation messages app-wide.
 const { asyncHandler, errorHandler } = require('./middleware/http');
 const attachUser = require('./middleware/auth').attachUser;
 
@@ -93,10 +94,8 @@ function main() {
   const port = process.env.PORT || 3000;
   app.listen(port, () => {
     // eslint-disable-next-line no-console
+    // Never log credentials here (security requirement).
     console.log(`Beauty Clinic CRM server listening on http://localhost:${port}`);
-    if (process.env.NODE_ENV !== 'production') {
-      console.log('Default admin login -> username: admin  password: admin123');
-    }
   });
   startScheduler();
 }

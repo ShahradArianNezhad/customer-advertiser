@@ -29,23 +29,23 @@ router.get('/', asyncHandler(async (req, res) => {
 })) ;
 
 router.post('/', asyncHandler(async (req, res) => {
-  const info = backup.createBackup({ note: (req.body && req.body.note) || 'Manual backup', createdBy: req.user.id });
+  const info = backup.createBackup({ note: (req.body && req.body.note) || 'پشتیبان دستی', createdBy: req.user.id });
   audit.logAudit({ user: req.user, action: 'create_backup', entity: 'backup', entityId: info.id, ip: req.ip });
   res.status(201).json(info);
 })) ;
 
 router.get('/:id/download', asyncHandler(async (req, res) => {
   const b = backup.getBackup(parseInt(req.params.id, 10));
-  if (!b || !fs.existsSync(b.path)) return res.status(404).json({ error: 'Backup file not found' });
+  if (!b || !fs.existsSync(b.path)) return res.status(404).json({ error: 'فایل پشتیبان یافت نشد' });
   res.download(b.path, b.filename);
 })) ;
 
 router.post('/upload', upload.single('file'), asyncHandler(async (req, res) => {
-  if (!req.file) return res.status(400).json({ error: 'No file uploaded.' });
+  if (!req.file) return res.status(400).json({ error: 'فایلی بارگذاری نشده است.' });
   const db = require('../db/database').getDb();
   const info = db.prepare(
     'INSERT INTO backups (filename, path, size, created_at, created_by, note) VALUES (?, ?, ?, ?, ?, ?)'
-  ).run(req.file.filename, req.file.path, req.file.size, new Date().toISOString(), req.user.id, 'Uploaded restore file');
+  ).run(req.file.filename, req.file.path, req.file.size, new Date().toISOString(), req.user.id, 'فایل پشتیبان بارگذاری‌شده');
   audit.logAudit({ user: req.user, action: 'upload_backup', entity: 'backup', entityId: info.lastInsertRowid, ip: req.ip });
   res.status(201).json({ id: info.lastInsertRowid, filename: req.file.filename, path: req.file.path });
 })) ;
@@ -53,7 +53,7 @@ router.post('/upload', upload.single('file'), asyncHandler(async (req, res) => {
 router.post('/:id/restore', asyncHandler(async (req, res) => {
   const id = parseInt(req.params.id, 10);
   const b = backup.getBackup(id);
-  if (!b || !fs.existsSync(b.path)) return res.status(404).json({ error: 'Backup not found' });
+  if (!b || !fs.existsSync(b.path)) return res.status(404).json({ error: 'پشتیبان یافت نشد' });
   backup.restoreFromFile(b.path);
   audit.logAudit({ user: req.user, action: 'restore_backup', entity: 'backup', entityId: id, ip: req.ip });
   res.json({ ok: true, restoredFrom: b.filename });

@@ -77,7 +77,7 @@ test('sending a campaign in test mode simulates delivery and labels it', async (
   const resp = JSON.parse(sent.provider_response);
   if (!resp.simulated) throw new Error('campaign was not simulated in test mode');
   if (sent.recipients[0].status !== 'sent') throw new Error('recipient not marked sent');
-  if (!/Hi Recipient, you have 0 points!/.test(sent.recipients[0].personalized_message)) {
+  if (!/Hi Recipient, you have ۰ points!/.test(sent.recipients[0].personalized_message)) {
     throw new Error('message not personalized: ' + sent.recipients[0].personalized_message);
   }
 });

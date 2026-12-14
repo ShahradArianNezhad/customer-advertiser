@@ -234,44 +234,86 @@ function defaultSettings(env) {
     ['loyalty_points_per_unit', '1'],
     ['loyalty_unit_toman', '100000'],
     ['bonus_rules', JSON.stringify([
-      { type: 'spending_milestone', threshold: 10000000, points: 100, label: 'Reached 10,000,000 Toman lifetime' },
-      { type: 'spending_milestone', threshold: 30000000, points: 300, label: 'Reached 30,000,000 Toman lifetime' }
+      { type: 'spending_milestone', threshold: 10000000, points: 100, label: 'رسیدن به ۱۰ میلیون تومان هزینه‌کرد' },
+      { type: 'spending_milestone', threshold: 30000000, points: 300, label: 'رسیدن به ۳۰ میلیون تومان هزینه‌کرد' }
     ])],
     ['repeat_visit_bonus', JSON.stringify({ enabled: true, after_visits: 5, points: 25 })],
     ['birthday_points', '50'],
-    ['birthday_reward_text', 'Happy birthday! Enjoy {birthday_points} bonus loyalty points.'],
+    ['birthday_reward_text', 'تولدتان مبارک! از {birthday_points} امتیاز وفاداری هدیه‌ای لذت ببرید.'],
     ['point_expiration_days', '0'],
     ['sms_provider', env.SMS_PROVIDER || 'mock'],
     ['sms_api_key', env.SMS_API_KEY || ''],
     ['sms_sender', env.SMS_SENDER || ''],
     ['sms_line', env.SMS_LINE || ''],
     ['sms_test_mode', env.SMS_TEST_MODE !== undefined ? env.SMS_TEST_MODE : 'true'],
-    ['sms_default_sender_name', env.CLINIC_NAME || 'Ziba Clinic'],
-    ['clinic_name', env.CLINIC_NAME || 'Ziba Beauty Clinic'],
+    ['sms_default_sender_name', env.CLINIC_NAME || 'دکتر ناهید داوودی'],
+    ['clinic_name', env.CLINIC_NAME || 'کلینیک دکتر ناهید داوودی'],
     ['clinic_phone', env.CLINIC_PHONE || ''],
     ['clinic_address', env.CLINIC_ADDRESS || '']
   ];
 }
 
+// Default administrator credentials for the clinic. The password is only ever
+// stored as a bcrypt hash (never plaintext) and this block is idempotent: once
+// the `nahid` account exists it is never touched again on restart.
+const DEFAULT_ADMIN_USERNAME = 'nahid';
+const DEFAULT_ADMIN_PASSWORD = 'nahid123';
+const DEFAULT_ADMIN_NAME = 'دکتر ناهید داوودی';
+
 function seed(database, env) {
-  const userCount = database.db.prepare('SELECT COUNT(*) AS c FROM users').get().c;
-  if (userCount === 0) {
-    const bcrypt = require('bcryptjs');
-    const hash = bcrypt.hashSync('admin123', 10);
-    const now = new Date().toISOString();
-    database.db.prepare(
-      `INSERT INTO users (username, password_hash, full_name, role, active, created_at, updated_at)
-       VALUES (?, ?, ?, 'admin', 1, ?, ?)`
-    ).run('admin', hash, 'Clinic Administrator', now, now);
+  const bcrypt = require('bcryptjs');
+  const now = new Date().toISOString();
+
+  // --- Default admin account (idempotent, no duplicates, no repeated resets) ---
+  const existing = database.db
+    .prepare('SELECT id, username, password_hash FROM users WHERE username = ?')
+    .get(DEFAULT_ADMIN_USERNAME);
+  if (!existing) {
+    const legacy = database.db
+      .prepare("SELECT id, password_hash FROM users WHERE username = 'admin'")
+      .get();
+    if (legacy && bcrypt.compareSync('admin123', legacy.password_hash)) {
+      // Safe one-time migration: the legacy default admin (admin/admin123) is
+      // renamed in place and re-hashed to the new default credentials. This
+      // avoids creating a second administrator account.
+      database.db
+        .prepare('UPDATE users SET username = ?, password_hash = ?, full_name = ?, updated_at = ? WHERE id = ?')
+        .run(DEFAULT_ADMIN_USERNAME, bcrypt.hashSync(DEFAULT_ADMIN_PASSWORD, 10), DEFAULT_ADMIN_NAME, now, legacy.id);
+    } else {
+      // Fresh database (or no legacy default account): create the admin once.
+      const hash = bcrypt.hashSync(DEFAULT_ADMIN_PASSWORD, 10);
+      database.db.prepare(
+        `INSERT INTO users (username, password_hash, full_name, role, active, created_at, updated_at)
+         VALUES (?, ?, ?, 'admin', 1, ?, ?)`
+      ).run(DEFAULT_ADMIN_USERNAME, hash, DEFAULT_ADMIN_NAME, now, now);
+    }
   }
 
   const settingCount = database.db.prepare('SELECT COUNT(*) AS c FROM settings').get().c;
   if (settingCount === 0) {
-    const now = new Date().toISOString();
     const stmt = database.db.prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)');
     for (const [k, v] of defaultSettings(env)) {
       stmt.run(k, v, now);
     }
+  } else {
+    // Rebrand migration: replace legacy "Ziba" default branding in place.
+    // Idempotent — once updated the values no longer match, so restarts are no-ops.
+    database.db
+      .prepare("UPDATE settings SET value = ?, updated_at = ? WHERE key = 'clinic_name' AND value = 'Ziba Beauty Clinic'")
+      .run(env.CLINIC_NAME || 'کلینیک دکتر ناهید داوودی', now);
+    database.db
+      .prepare("UPDATE settings SET value = ?, updated_at = ? WHERE key = 'sms_default_sender_name' AND value = 'Ziba Clinic'")
+      .run(env.CLINIC_NAME || 'دکتر ناهید داوودی', now);
+    // Localize legacy English default texts (only when untouched defaults).
+    database.db
+      .prepare("UPDATE settings SET value = ?, updated_at = ? WHERE key = 'birthday_reward_text' AND value = 'Happy birthday! Enjoy {birthday_points} bonus loyalty points.'")
+      .run('تولدتان مبارک! از {birthday_points} امتیاز وفاداری هدیه‌ای لذت ببرید.', now);
+    database.db
+      .prepare("UPDATE settings SET value = ?, updated_at = ? WHERE key = 'bonus_rules' AND value LIKE '%Reached 10,000,000 Toman lifetime%'")
+      .run(JSON.stringify([
+        { type: 'spending_milestone', threshold: 10000000, points: 100, label: 'رسیدن به ۱۰ میلیون تومان هزینه‌کرد' },
+        { type: 'spending_milestone', threshold: 30000000, points: 300, label: 'رسیدن به ۳۰ میلیون تومان هزینه‌کرد' }
+      ]), now);
   }
 
   const tierCount = database.db.prepare('SELECT COUNT(*) AS c FROM loyalty_tiers').get().c;

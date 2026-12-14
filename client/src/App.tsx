@@ -13,17 +13,24 @@ import Settings from './pages/Settings';
 import Users from './pages/Users';
 import Audit from './pages/Audit';
 import Backups from './pages/Backups';
+import { BRAND, t } from './i18n';
 import type { ReactNode } from 'react';
+
+function BrandedSplash({ label }: { label: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center h-screen gap-4">
+      <div className="w-14 h-14 rounded-2xl bg-rose-500 flex items-center justify-center text-white animate-pulse-soft">
+        <span className="text-xl font-bold">{BRAND.identity.charAt(0)}</span>
+      </div>
+      <p className="font-semibold text-ink-700">{BRAND.appName}</p>
+      <Loading label={label} />
+    </div>
+  );
+}
 
 function RequireAuth({ children, admin }: { children: ReactNode; admin?: boolean }) {
   const { user, loading } = useAuth();
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <Loading label="Checking your session…" />
-      </div>
-    );
-  }
+  if (loading) return <BrandedSplash label={t('auth.checking')} />;
   if (!user) return <Navigate to="/login" replace />;
   if (admin && user.role !== 'admin') return <Navigate to="/" replace />;
   return <Layout>{children}</Layout>;
@@ -32,13 +39,7 @@ function RequireAuth({ children, admin }: { children: ReactNode; admin?: boolean
 function AppRoutes() {
   const { user, loading } = useAuth();
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <Loading label="Loading Ziba Clinic CRM…" />
-      </div>
-    );
-  }
+  if (loading) return <BrandedSplash label={t('auth.loadingApp')} />;
 
   return (
     <Routes>

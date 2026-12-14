@@ -52,6 +52,7 @@ export interface User {
   full_name: string;
   role: 'admin' | 'employee';
   active: number;
+  created_at?: string;
 }
 
 export interface CustomerStats {

@@ -1,12 +1,16 @@
 import { useEffect, useState, useCallback } from 'react';
 import {
-  MessageSquare, Plus, Send, Clock, Trash2, Eye, Users, CheckCircle2,
+  MessageSquare, Plus, Send, Trash2, Eye, Users,
   AlertTriangle, Sparkles
 } from 'lucide-react';
 import { api, type Campaign, type Template } from '../api';
 import { formatDateTime, formatNumber } from '../lib/format';
 import { Card, CardHeader, Loading, EmptyState, Modal } from '../components/ui';
+import { JalaliDateTimePicker } from '../components/JalaliDatePicker';
 import { useToast } from '../toast';
+import { t } from '../i18n';
+
+const TIERS = ['Standard', 'Silver', 'Gold', 'VIP'];
 
 export default function Campaigns() {
   const { push } = useToast();
@@ -18,7 +22,7 @@ export default function Campaigns() {
   const load = useCallback(() => {
     setLoading(true);
     Promise.all([api.get<Campaign[]>('/campaigns'), api.get<Template[]>('/templates')])
-      .then(([c, t]) => { setCampaigns(c); setTemplates(t); })
+      .then(([c, tpl]) => { setCampaigns(c); setTemplates(tpl); })
       .catch((e) => push(e.message, 'error'))
       .finally(() => setLoading(false));
   }, [push]);
@@ -27,29 +31,22 @@ export default function Campaigns() {
 
   const sendCampaign = async (c: Campaign) => {
     if (c.status === 'sent' || c.status === 'sending') return;
-    if (c.status === 'scheduled') {
-      // Send now by sending immediately.
-      try {
-        const res = await api.post<Campaign>(`/campaigns/${c.id}/send`);
-        push(`Campaign sent to ${res.recipients?.filter((r) => r.status === 'sent').length || 0} recipients (simulated).`);
-        load();
-      } catch (e: any) { push(e.message, 'error'); }
-      return;
-    }
     try {
       const res = await api.post<Campaign>(`/campaigns/${c.id}/send`);
       const sent = res.recipients?.filter((r) => r.status === 'sent').length || 0;
       const failed = res.recipients?.filter((r) => r.status === 'failed').length || 0;
       const simulated = res.provider === 'mock';
-      push(`${simulated ? 'Simulated send' : 'Campaign sent'} — ${sent} delivered, ${failed} failed.`);
+      push(simulated
+        ? t('toast.campaignSimulated', { sent: formatNumber(sent), failed: formatNumber(failed) })
+        : t('toast.campaignSent', { sent: formatNumber(sent), failed: formatNumber(failed) }));
       load();
     } catch (e: any) { push(e.message, 'error'); }
   };
 
   const deleteCampaign = async (id: number) => {
-    if (!confirm('Delete this campaign and its recipient records?')) return;
+    if (!confirm(t('confirm.deleteCampaign'))) return;
     await api.del(`/campaigns/${id}`);
-    push('Campaign deleted.');
+    push(t('toast.campaignDeleted'));
     load();
   };
 
@@ -57,24 +54,24 @@ export default function Campaigns() {
     <div className="space-y-5 animate-fade-in">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-ink-800">SMS Campaigns</h1>
-          <p className="text-sm text-ink-400">Targeted promotional messaging with consent enforcement.</p>
+          <h1 className="text-xl font-semibold text-ink-800">{t('campaigns.title')}</h1>
+          <p className="text-sm text-ink-400">{t('campaigns.subtitle')}</p>
         </div>
-        <button onClick={() => setCreating(true)} className="btn-primary"><Plus className="w-4 h-4" /> New Campaign</button>
+        <button onClick={() => setCreating(true)} className="btn-primary"><Plus className="w-4 h-4" /> {t('campaigns.newCampaign')}</button>
       </div>
 
       <Card className="overflow-hidden">
-        {loading ? <Loading label="Loading campaigns…" /> :
-          campaigns.length === 0 ? <EmptyState icon={<MessageSquare className="w-8 h-8" />} title="No campaigns yet" hint="Create your first SMS campaign to reach customers." /> :
+        {loading ? <Loading label={t('common.loading')} /> :
+          campaigns.length === 0 ? <EmptyState icon={<MessageSquare className="w-8 h-8" />} title={t('campaigns.noCampaigns')} hint={t('campaigns.createFirst')} /> :
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-xs text-ink-400 border-b border-cream-200 bg-cream-50/50">
-                  <th className="text-left font-medium px-5 py-3">Campaign</th>
-                  <th className="text-left font-medium px-5 py-3">Status</th>
-                  <th className="text-center font-medium px-5 py-3">Recipients</th>
-                  <th className="text-left font-medium px-5 py-3">Scheduled</th>
-                  <th className="text-left font-medium px-5 py-3">Sent</th>
+                  <th className="text-start font-medium px-5 py-3">{t('campaigns.campaign')}</th>
+                  <th className="text-start font-medium px-5 py-3">{t('campaigns.status')}</th>
+                  <th className="text-center font-medium px-5 py-3">{t('campaigns.recipients')}</th>
+                  <th className="text-start font-medium px-5 py-3">{t('campaigns.scheduled')}</th>
+                  <th className="text-start font-medium px-5 py-3">{t('campaigns.sent')}</th>
                   <th className="px-5 py-3"></th>
                 </tr>
               </thead>
@@ -87,14 +84,14 @@ export default function Campaigns() {
                       <td className="px-5 py-3">
                         <p className="font-medium text-ink-700">{c.name}</p>
                         <p className="text-xs text-ink-400 line-clamp-1 max-w-xs">{c.message}</p>
-                        {simulated && c.status !== 'draft' && <span className="badge badge-draft mt-1">Simulated send</span>}
+                        {simulated && c.status !== 'draft' && <span className="badge badge-draft mt-1">{t('campaigns.simulatedSend')}</span>}
                       </td>
-                      <td className="px-5 py-3"><span className={`badge badge-${c.status}`}>{c.status}</span></td>
+                      <td className="px-5 py-3"><span className={`badge badge-${c.status}`}>{t(`status.${c.status}`)}</span></td>
                       <td className="px-5 py-3 text-center text-ink-600">
                         {c.status === 'sent' || c.status === 'partial' || c.status === 'failed'
-                          ? (resp ? `${resp.sent || 0}/${resp.sent + (resp.failed || 0)}` : c.recipient_estimate)
-                          : c.recipient_estimate}
-                        {c.excluded_consent > 0 && <span className="text-xs text-ink-300 block">{c.excluded_consent} excluded (consent)</span>}
+                          ? (resp ? `${formatNumber(resp.sent || 0)}/${formatNumber(resp.sent + (resp.failed || 0))}` : formatNumber(c.recipient_estimate))
+                          : formatNumber(c.recipient_estimate)}
+                        {c.excluded_consent > 0 && <span className="text-xs text-ink-300 block">{t('campaigns.excludedConsent', { n: formatNumber(c.excluded_consent) })}</span>}
                       </td>
                       <td className="px-5 py-3 text-ink-500">{c.scheduled_at ? formatDateTime(c.scheduled_at) : '—'}</td>
                       <td className="px-5 py-3 text-ink-500">{c.sent_at ? formatDateTime(c.sent_at) : '—'}</td>
@@ -102,7 +99,7 @@ export default function Campaigns() {
                         <div className="flex items-center justify-end gap-1">
                           {(c.status === 'draft' || c.status === 'scheduled') && (
                             <button onClick={() => sendCampaign(c)} className="btn-primary py-1.5 px-3 text-xs">
-                              <Send className="w-3.5 h-3.5" /> Send
+                              <Send className="w-3.5 h-3.5" /> {t('campaigns.send')}
                             </button>
                           )}
                           <button onClick={() => deleteCampaign(c.id)} className="text-ink-300 hover:text-red-500 p-1"><Trash2 className="w-4 h-4" /></button>
@@ -149,8 +146,8 @@ function CampaignBuilder({ templates, onClose, onCreated }: {
 
   const onTemplateChange = (id: string) => {
     setTemplateId(id);
-    const t = templates.find((t) => String(t.id) === id);
-    if (t) setMessage(t.content);
+    const tpl = templates.find((x) => String(x.id) === id);
+    if (tpl) setMessage(tpl.content);
   };
 
   const buildFilters = () => {
@@ -186,7 +183,7 @@ function CampaignBuilder({ templates, onClose, onCreated }: {
         filters: buildFilters(),
         scheduledAt: scheduledAt ? new Date(scheduledAt).toISOString() : undefined
       });
-      push('Campaign created.');
+      push(t('toast.campaignCreated'));
       onCreated();
       onClose();
     } catch (e: any) { push(e.message, 'error'); }
@@ -194,85 +191,85 @@ function CampaignBuilder({ templates, onClose, onCreated }: {
   };
 
   return (
-    <Modal open onClose={onClose} title="New SMS Campaign" size="xl"
+    <Modal open onClose={onClose} title={t('campaigns.newSmsCampaign')} size="xl"
       footer={<>
-        <button onClick={onClose} className="btn-secondary">Cancel</button>
-        <button onClick={doEstimate} disabled={estimating} className="btn-secondary"><Eye className="w-4 h-4" /> Estimate Recipients</button>
-        <button onClick={save} disabled={saving} className="btn-primary">{saving ? 'Saving…' : 'Save Campaign'}</button>
+        <button onClick={onClose} className="btn-secondary">{t('common.cancel')}</button>
+        <button onClick={doEstimate} disabled={estimating} className="btn-secondary"><Eye className="w-4 h-4" /> {estimating ? t('common.loading') : t('campaigns.estimateRecipients')}</button>
+        <button onClick={save} disabled={saving} className="btn-primary">{saving ? t('campaigns.saving') : t('campaigns.saveCampaign')}</button>
       </>}>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left: message editor */}
+        {/* Message editor */}
         <div className="space-y-4">
           <div>
-            <label className="label">Campaign Name</label>
-            <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. December Promo" />
+            <label className="label">{t('campaigns.campaignName')}</label>
+            <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('campaigns.namePlaceholder')} />
           </div>
           <div>
-            <label className="label">Template (optional)</label>
+            <label className="label">{t('campaigns.templateOptional')}</label>
             <select className="input" value={templateId} onChange={(e) => onTemplateChange(e.target.value)}>
-              <option value="">— Custom message —</option>
-              {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              <option value="">{t('campaigns.customMessage')}</option>
+              {templates.map((tpl) => <option key={tpl.id} value={tpl.id}>{tpl.name}</option>)}
             </select>
           </div>
           <div>
-            <label className="label">Message</label>
+            <label className="label">{t('campaigns.message')}</label>
             <textarea className="input" rows={6} value={message} onChange={(e) => setMessage(e.target.value)}
-              placeholder="Hello {name}! You currently have {points} loyalty points..." />
+              placeholder={t('campaigns.messagePlaceholder')} />
             <p className="text-xs text-ink-400 mt-1">
-              Placeholders: {'{name}'} {'{points}'} {'{tier}'} {'{total_spent}'} {'{last_visit}'}
+              {t('campaigns.placeholders')} {'{name}'} {'{points}'} {'{tier}'} {'{total_spent}'} {'{last_visit}'}
             </p>
           </div>
           <div>
-            <label className="label">Schedule (optional)</label>
-            <input type="datetime-local" className="input" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} />
-            <p className="text-xs text-ink-400 mt-1">Leave empty to send immediately after creation.</p>
+            <label className="label">{t('campaigns.scheduleOptional')}</label>
+            <JalaliDateTimePicker value={scheduledAt} onChange={setScheduledAt} />
+            <p className="text-xs text-ink-400 mt-1">{t('campaigns.scheduleHint')}</p>
           </div>
           {estimate && (
             <div className="bg-cream-50 rounded-xl p-4 border border-cream-200">
               <div className="flex items-center gap-2 mb-2">
                 <Users className="w-4 h-4 text-ink-500" />
-                <p className="text-sm font-medium text-ink-700">Estimated Recipients: <span className="text-rose-500">{formatNumber(estimate.count)}</span></p>
+                <p className="text-sm font-medium text-ink-700">{t('campaigns.estimatedRecipients')} <span className="text-rose-500">{formatNumber(estimate.count)}</span></p>
               </div>
               {estimate.excludedConsent > 0 && (
-                <p className="text-xs text-ink-500 flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" /> {estimate.excludedConsent} customers excluded (no consent / opted out)</p>
+                <p className="text-xs text-ink-500 flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" /> {t('campaigns.excludedConsent2', { n: formatNumber(estimate.excludedConsent) })}</p>
               )}
             </div>
           )}
         </div>
 
-        {/* Right: audience filters */}
+        {/* Audience filters */}
         <div>
-          <CardHeader title="Audience Targeting" subtitle="Combine filters to reach the right customers" />
+          <CardHeader title={t('campaigns.audienceTargeting')} subtitle={t('campaigns.combineFilters')} />
           <div className="p-4 space-y-3">
             <label className="flex items-center gap-2 text-sm font-medium text-ink-700 cursor-pointer">
               <input type="checkbox" checked={includeAll} onChange={(e) => setIncludeAll(e.target.checked)} className="w-4 h-4 accent-rose-500" />
-              All registered customers (with SMS consent)
+              {t('campaigns.allRegistered')}
             </label>
 
             <div className={`space-y-3 pt-2 transition-opacity ${includeAll ? 'opacity-40 pointer-events-none' : ''}`}>
               <div>
-                <label className="label">Loyalty Tier</label>
+                <label className="label">{t('campaigns.loyaltyTier')}</label>
                 <div className="flex flex-wrap gap-2">
-                  {['Standard', 'Silver', 'Gold', 'VIP'].map((t) => (
-                    <button key={t} onClick={() => setTiers((p) => p.includes(t) ? p.filter((x) => x !== t) : [...p, t])}
-                      className={`badge cursor-pointer ${tiers.includes(t) ? 'bg-rose-500 text-white' : 'badge-tier-' + t}`}>{t}</button>
+                  {TIERS.map((tr) => (
+                    <button key={tr} onClick={() => setTiers((p) => p.includes(tr) ? p.filter((x) => x !== tr) : [...p, tr])}
+                      className={`badge cursor-pointer ${tiers.includes(tr) ? 'bg-rose-500 text-white' : 'badge-tier-' + tr}`}>{t(`tier.${tr}`)}</button>
                   ))}
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div><label className="label">Min Points</label><input type="number" className="input" value={minPoints} onChange={(e) => setMinPoints(e.target.value)} /></div>
-                <div><label className="label">Max Points</label><input type="number" className="input" value={maxPoints} onChange={(e) => setMaxPoints(e.target.value)} /></div>
-                <div><label className="label">Min Spent (Toman)</label><input type="number" className="input" value={minSpent} onChange={(e) => setMinSpent(e.target.value)} /></div>
-                <div><label className="label">Max Spent (Toman)</label><input type="number" className="input" value={maxSpent} onChange={(e) => setMaxSpent(e.target.value)} /></div>
+                <div><label className="label">{t('campaigns.minPoints')}</label><input type="number" className="input" value={minPoints} onChange={(e) => setMinPoints(e.target.value)} /></div>
+                <div><label className="label">{t('campaigns.maxPoints')}</label><input type="number" className="input" value={maxPoints} onChange={(e) => setMaxPoints(e.target.value)} /></div>
+                <div><label className="label">{t('campaigns.minSpent')}</label><input type="number" className="input" value={minSpent} onChange={(e) => setMinSpent(e.target.value)} /></div>
+                <div><label className="label">{t('campaigns.maxSpent')}</label><input type="number" className="input" value={maxSpent} onChange={(e) => setMaxSpent(e.target.value)} /></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div><label className="label">Treatment / Category</label><input className="input" value={hasTreatment} onChange={(e) => setHasTreatment(e.target.value)} placeholder="e.g. Botox" /></div>
-                <div><label className="label">Not Visited (Days)</label><input type="number" className="input" value={notVisitedDays} onChange={(e) => setNotVisitedDays(e.target.value)} /></div>
+                <div><label className="label">{t('campaigns.treatmentCategory')}</label><input className="input" value={hasTreatment} onChange={(e) => setHasTreatment(e.target.value)} placeholder={t('campaigns.treatmentPlaceholder')} /></div>
+                <div><label className="label">{t('campaigns.notVisited')}</label><input type="number" className="input" value={notVisitedDays} onChange={(e) => setNotVisitedDays(e.target.value)} /></div>
               </div>
-              <div><label className="label">Min Visits</label><input type="number" className="input" value={minVisits} onChange={(e) => setMinVisits(e.target.value)} /></div>
+              <div><label className="label">{t('campaigns.minVisits')}</label><input type="number" className="input" value={minVisits} onChange={(e) => setMinVisits(e.target.value)} /></div>
             </div>
             <p className="text-xs text-ink-400 pt-2 border-t border-cream-200 flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5" /> Customers without consent or who opted out are always excluded.
+              <Sparkles className="w-3.5 h-3.5 shrink-0" /> {t('campaigns.excludedNote')}
             </p>
           </div>
         </div>

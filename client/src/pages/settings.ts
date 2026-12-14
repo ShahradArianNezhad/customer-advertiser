@@ -24,8 +24,8 @@ const DEFAULT_SETTINGS: Settings = {
   sms_sender: '',
   sms_line: '',
   sms_test_mode: 'true',
-  sms_default_sender_name: 'Ziba Clinic',
-  clinic_name: 'Ziba Beauty Clinic',
+  sms_default_sender_name: 'دکتر ناهید داوودی',
+  clinic_name: 'کلینیک دکتر ناهید داوودی',
   clinic_phone: '',
   clinic_address: ''
 };

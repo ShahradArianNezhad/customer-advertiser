@@ -11,7 +11,7 @@ function asyncHandler(fn) {
 function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err);
   const status = err.status || 400;
-  const message = err.expose ? err.message : (status >= 500 ? 'Internal server error.' : err.message);
+  const message = err.expose ? err.message : (status >= 500 ? 'خطای داخلی سرور.' : err.message);
   // Log server errors server-side only (no customer data / secrets in response).
   if (status >= 500) {
     // eslint-disable-next-line no-console

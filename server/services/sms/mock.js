@@ -14,13 +14,13 @@ class MockProvider {
     // Simulate small latency.
     await new Promise((r) => setTimeout(r, 20));
     if (!to) {
-      return { success: false, error: 'Missing recipient phone number', simulated: true };
+      return { success: false, error: 'شماره تلفن گیرنده وارد نشده است', simulated: true };
     }
     // Simulate occasional failure for obviously invalid numbers to exercise
     // failure handling in the UI, but keep it deterministic for valid input.
     const digits = String(to).replace(/\D/g, '');
     if (digits.length < 9) {
-      return { success: false, error: 'Invalid phone number (simulated)', simulated: true };
+      return { success: false, error: 'شماره تلفن نامعتبر (شبیه‌سازی‌شده)', simulated: true };
     }
     return {
       success: true,
@@ -31,7 +31,7 @@ class MockProvider {
   }
 
   async testConnection() {
-    return { success: true, message: 'Simulation mode active — no real SMS will be sent.', simulated: true };
+    return { success: true, message: 'حالت شبیه‌سازی فعال است — هیچ پیامک واقعی ارسال نمی‌شود.', simulated: true };
   }
 }
 

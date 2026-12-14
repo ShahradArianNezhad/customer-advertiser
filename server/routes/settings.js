@@ -22,7 +22,7 @@ router.get('/', asyncHandler(async (req, res) => {
 router.put('/', reqAdmin, asyncHandler(async (req, res) => {
   const body = req.body || {};
   if (typeof body !== 'object' || Array.isArray(body)) {
-    return res.status(400).json({ error: 'Expected an object of settings.' });
+    return res.status(400).json({ error: 'یک شیء از تنظیمات انتظار می‌رود.' });
   }
   // Only allow known keys to be set (whitelist) to avoid injection of arbitrary rows.
   const allowed = [
@@ -53,7 +53,7 @@ router.post('/sms/test-connection', reqAdmin, asyncHandler(async (req, res) => {
 router.post('/sms/test-send', reqAdmin, asyncHandler(async (req, res) => {
   const phone = req.body && req.body.phone;
   const message = req.body && req.body.message;
-  if (!phone) return res.status(400).json({ error: 'A phone number is required.' });
+  if (!phone) return res.status(400).json({ error: 'شماره تلفن الزامی است.' });
   const result = await campaign.testSend(phone, message);
   res.json(result);
 })) ;

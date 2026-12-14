@@ -13,8 +13,8 @@ const router = express.Router();
 router.use(reqAuth);
 
 const customerSchema = zod.object({
-  full_name: zod.string().min(1, 'Name is required'),
-  phone: zod.string().min(9, 'Valid phone is required'),
+  full_name: zod.string().min(1, 'نام الزامی است.'),
+  phone: zod.string().min(9, 'شماره تلفن معتبر الزامی است.'),
   email: zod.string().email().optional().or(zod.literal('')).optional(),
   date_of_birth: zod.string().optional(),
   registration_date: zod.string().optional(),
@@ -25,7 +25,7 @@ const customerSchema = zod.object({
 });
 
 const treatmentSchema = zod.object({
-  name: zod.string().min(1, 'Treatment name is required'),
+  name: zod.string().min(1, 'نام درمان الزامی است.'),
   category: zod.string().optional(),
   date_performed: zod.string().optional(),
   amount_paid: zod.number().min(0).optional(),
@@ -76,7 +76,7 @@ router.post('/', asyncHandler(async (req, res) => {
 
 router.get('/:id', asyncHandler(async (req, res) => {
   const detail = customers.getCustomerDetail(parseInt(req.params.id, 10));
-  if (!detail) return res.status(404).json({ error: 'Customer not found' });
+  if (!detail) return res.status(404).json({ error: 'مشتری یافت نشد' });
   res.json(detail);
 })) ;
 
@@ -96,7 +96,7 @@ router.put('/:id', asyncHandler(async (req, res) => {
 router.delete('/:id', reqAdmin, asyncHandler(async (req, res) => {
   const id = parseInt(req.params.id, 10);
   const c = customers.getCustomer(id);
-  if (!c) return res.status(404).json({ error: 'Customer not found' });
+  if (!c) return res.status(404).json({ error: 'مشتری یافت نشد' });
   customers.deleteCustomer(id);
   audit.logAudit({ user: req.user, action: 'delete_customer', entity: 'customer', entityId: id, ip: req.ip });
   res.json({ ok: true });
