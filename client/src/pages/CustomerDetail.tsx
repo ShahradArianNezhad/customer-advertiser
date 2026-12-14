@@ -428,6 +428,22 @@ function TreatmentModal({ open, onClose, customerId, onSaved }: {
   open: boolean; onClose: () => void; customerId: number; onSaved: () => void;
 }) {
   const { push } = useToast();
+  const treatmentOptions = [
+    'بوتاکس',
+    'میکرودرم',
+    'ابرژن',
+    'میکرونیدلینگ',
+    'مزوتراپی مو',
+    'مزوتراپی صورت',
+    'فیلر',
+    'کانتورینگ کامل',
+    'لیزر',
+    'نخ',
+    'مزو ژل',
+    'مزو دور چشم',
+    'مزو بوتاکس',
+    'تجویز دارو',
+  ];
   const empty = () => ({ name: '', category: '', date_performed: new Date().toISOString().slice(0, 10), amount_paid: '', specialist: '', notes: '' });
   const [form, setForm] = useState(empty());
 
@@ -444,7 +460,13 @@ function TreatmentModal({ open, onClose, customerId, onSaved }: {
     <Modal open={open} onClose={onClose} title={t('detail.addTreatment')} size="md"
       footer={<><button onClick={onClose} className="btn-secondary">{t('common.cancel')}</button><button onClick={save} className="btn-primary">{t('detail.addTreatment')}</button></>}>
       <div className="space-y-4">
-        <div><label className="label">{t('detail.treatmentName')}</label><input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={t('detail.treatmentNameExample')} autoFocus /></div>
+        <div>
+          <label className="label">{t('detail.treatmentName')}</label>
+          <select className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus>
+            <option value="" disabled>انتخاب درمان</option>
+            {treatmentOptions.map((treatment) => <option key={treatment} value={treatment}>{treatment}</option>)}
+          </select>
+        </div>
         <div className="grid grid-cols-2 gap-3">
           <div><label className="label">{t('detail.category')}</label><input className="input" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder={t('common.optional')} /></div>
           <div>
