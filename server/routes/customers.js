@@ -102,6 +102,27 @@ router.delete('/:id', reqAdmin, asyncHandler(async (req, res) => {
   res.json({ ok: true });
 })) ;
 
+const getDb = require('../db/database').getDb;
+const photoPath = '/treatments/:id/photos/:slot(before|after)';
+router.get(photoPath, (req, res) => {
+  const photo = getDb().prepare('SELECT mime,image FROM treatment_photos WHERE treatment_id=? AND slot=?').get(req.params.id, req.params.slot);
+  if (!photo) return res.sendStatus(404);
+  res.set('Cache-Control', 'private, no-store').type(photo.mime).send(Buffer.from(photo.image));
+});
+
+router.put(photoPath, express.raw({ type: ['image/jpeg', 'image/png'], limit: '10mb' }), (req, res) => {
+  const image = req.body;
+  const mime = req.is('image/png') ? 'image/png' : 'image/jpeg';
+  const magic = Buffer.from(mime === 'image/png' ? '89504e470d0a1a0a' : 'ffd8ff', 'hex');
+  if (!Buffer.isBuffer(image) || !image.subarray(0, magic.length).equals(magic)) return res.sendStatus(415);
+  const db = getDb();
+  const { id, slot } = req.params;
+  if (!db.prepare('SELECT id FROM treatments WHERE id=?').get(id)) return res.sendStatus(404);
+  db.prepare('INSERT OR REPLACE INTO treatment_photos(treatment_id,slot,mime,image) VALUES(?,?,?,?)').run(id, slot, mime, image);
+  audit.logAudit({ user: req.user, action: 'upload_treatment_photo', entity: 'treatment', entityId: Number(id), details: { slot }, ip: req.ip });
+  res.sendStatus(204);
+});
+
 // Treatments
 router.post('/:id/treatments', asyncHandler(async (req, res) => {
   const parsed = treatmentSchema.safeParse(req.body || {});

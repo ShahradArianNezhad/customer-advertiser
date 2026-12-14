@@ -49,6 +49,14 @@ CREATE TABLE IF NOT EXISTS treatments (
   payment_id INTEGER
 );
 
+CREATE TABLE IF NOT EXISTS treatment_photos (
+  treatment_id INTEGER NOT NULL REFERENCES treatments(id) ON DELETE CASCADE,
+  slot TEXT NOT NULL CHECK(slot IN ('before','after')),
+  mime TEXT NOT NULL,
+  image BLOB NOT NULL,
+  PRIMARY KEY(treatment_id, slot)
+);
+
 CREATE TABLE IF NOT EXISTS payments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
