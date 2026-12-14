@@ -7,7 +7,7 @@ class KavenegarProvider {
   constructor(config = {}) {
     this.name = 'kavenegar';
     this.apiKey = config.apiKey || '';
-    this.sender = config.sender || config.line || '';
+    this.sender = String(config.sender || config.line || '').replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0)).replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[^0-9]/g, '');
   }
 
   get base() {

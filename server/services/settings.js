@@ -56,11 +56,13 @@ function getPublic() {
 
 // Returns only the SMS config needed by the server to send.
 function getSmsConfig() {
+  const sender = get('sms_sender', '');
+  const line = get('sms_line', '');
   return {
     provider: get('sms_provider', 'mock'),
     apiKey: get('sms_api_key', ''),
-    sender: get('sms_sender', ''),
-    line: get('sms_line', ''),
+    sender: sender || line || '',
+    line: line || sender || '',
     testMode: String(get('sms_test_mode', 'true')) === 'true'
   };
 }
