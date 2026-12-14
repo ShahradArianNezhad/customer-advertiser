@@ -227,7 +227,7 @@ export default function CustomerDetail() {
         <Card>
           <CardHeader title={t('detail.payments')} />
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[560px] md:min-w-0">
               <thead>
                 <tr className="text-xs text-ink-400 border-b border-cream-200 bg-cream-50/50">
                   <th className="text-start font-medium px-5 py-2.5">{t('detail.date')}</th>

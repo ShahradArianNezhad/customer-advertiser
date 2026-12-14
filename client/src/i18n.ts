@@ -56,6 +56,7 @@ const fa: Dict = {
   'nav.audit': 'گزارش‌های حسابرسی',
   'nav.backups': 'پشتیبان‌گیری',
   'nav.signOut': 'خروج',
+  'nav.menu': 'فهرست',
 
   // ---- Auth / Login ----
   'login.signIn': 'ورود',

@@ -57,7 +57,7 @@ export function Modal({
           <button onClick={onClose} className="text-ink-400 hover:text-ink-700 text-xl leading-none">×</button>
         </div>
         <div className="px-5 py-4 overflow-y-auto">{children}</div>
-        {footer && <div className="px-5 py-4 border-t border-cream-200 flex justify-end gap-2">{footer}</div>}
+        {footer && <div className="modal-footer">{footer}</div>}
       </div>
     </div>
   );

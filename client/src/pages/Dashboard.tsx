@@ -186,7 +186,7 @@ export default function Dashboard() {
           action={<TrendingDown className="w-4 h-4 text-ink-300" />}
         />
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-sm min-w-[560px] md:min-w-0">
             <thead>
               <tr className="text-xs text-ink-400 border-b border-cream-200">
                 <th className="text-start font-medium px-5 py-2.5">{t('customers.customer')}</th>
