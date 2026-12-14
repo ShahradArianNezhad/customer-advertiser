@@ -20,7 +20,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { to: '/', label: t('nav.dashboard'), short: t('nav.dashboard'), icon: LayoutDashboard, end: true },
   { to: '/customers', label: t('nav.customers'), short: t('nav.customers'), icon: Users },
-  { to: '/appointments', label: 'Appointments', short: 'Calendar', icon: CalendarDays },
+  { to: '/appointments', label: t('nav.appointments'), short: t('nav.appointmentsShort'), icon: CalendarDays },
   { to: '/campaigns', label: t('nav.campaigns'), short: 'کمپین‌ها', icon: MessageSquare },
   { to: '/templates', label: t('nav.templates'), short: 'قالب‌ها', icon: BookMarked },
 ];
@@ -60,7 +60,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   // On mobile the document scrolls natively (min-h-screen); on desktop the
   // shell is fixed to the viewport and the main column scrolls internally.
   return (
-    <div className="flex min-h-screen md:h-screen md:overflow-hidden flex-col">
+    <div className="flex min-h-screen md:h-screen md:overflow-hidden flex-col md:flex-row">
       {/* Sidebar (desktop only) */}
       <aside className="hidden md:flex w-60 shrink-0 bg-cream-50 border-s border-cream-200 flex-col">
         <div className="flex items-center gap-2.5 px-5 h-16 border-b border-cream-200">
@@ -104,7 +104,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main */}
-      <main className="flex-1 md:overflow-y-auto pb-24 md:pb-0 scroll-area">
+      <main className="flex-1 min-w-0 md:overflow-y-auto pb-24 md:pb-0 scroll-area">
         <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">{children}</div>
       </main>
 
