@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Users, MessageSquare, BookMarked, Settings as SettingsIcon,
-  UsersRound, ScrollText, HardDrive, LogOut, Gem, Menu
+  UsersRound, ScrollText, HardDrive, LogOut, Gem, Menu, CalendarDays
 } from 'lucide-react';
 import { useAuth } from '../auth';
 import { useToast } from '../toast';
@@ -20,6 +20,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { to: '/', label: t('nav.dashboard'), short: t('nav.dashboard'), icon: LayoutDashboard, end: true },
   { to: '/customers', label: t('nav.customers'), short: t('nav.customers'), icon: Users },
+  { to: '/appointments', label: 'Appointments', short: 'Calendar', icon: CalendarDays },
   { to: '/campaigns', label: t('nav.campaigns'), short: 'کمپین‌ها', icon: MessageSquare },
   { to: '/templates', label: t('nav.templates'), short: 'قالب‌ها', icon: BookMarked },
 ];
