@@ -2,7 +2,14 @@
 
 const MockProvider = require('./mock');
 const KavenegarProvider = require('./kavenegar');
+const SmsIrProvider = require('./smsir');
 const settings = require('../settings');
+
+// Normalize provider identifiers so "sms.ir", "sms-ir", "SMS_IR", etc. all
+// resolve to the sms.ir provider.
+function normalizeProviderId(value) {
+  return String(value || '').toLowerCase().replace(/[\s._-]+/g, '');
+}
 
 // Factory that builds the active SMS provider from server-side settings.
 // When `testMode` is on (the default), a real provider is still built for
@@ -10,9 +17,11 @@ const settings = require('../settings');
 // clearly label messages as simulated.
 function createProvider(configOverride) {
   const cfg = configOverride || settings.getSmsConfig();
-  switch (cfg.provider) {
+  switch (normalizeProviderId(cfg.provider)) {
     case 'kavenegar':
       return new KavenegarProvider(cfg);
+    case 'smsir':
+      return new SmsIrProvider(cfg);
     case 'mock':
     default:
       return new MockProvider(cfg);
@@ -29,4 +38,11 @@ function getDispatcher() {
   return { provider: createProvider(cfg), simulated: false, config: cfg };
 }
 
-module.exports = { createProvider, getDispatcher, MockProvider, KavenegarProvider };
+module.exports = {
+  createProvider,
+  getDispatcher,
+  normalizeProviderId,
+  MockProvider,
+  KavenegarProvider,
+  SmsIrProvider
+};

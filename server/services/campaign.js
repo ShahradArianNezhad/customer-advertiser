@@ -162,7 +162,7 @@ async function sendCampaign(campaignId) {
   const now = new Date().toISOString();
 
   d.prepare('UPDATE campaigns SET status = ?, provider = ?, sent_at = ? WHERE id = ?').run(
-    'sending', simulated ? 'mock' : 'kavenegar', now, campaignId
+    'sending', simulated ? 'mock' : provider.name, now, campaignId
   );
 
   const insertRecipient = d.prepare(

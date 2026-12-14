@@ -68,7 +68,8 @@ export default function SettingsPage() {
     setTiers((prev) => prev.filter((tr) => tr.id !== id));
   };
 
-  const providerLabel = s.sms_provider === 'kavenegar' ? t('settings.kavenegar') : t('settings.mock');
+  const providerLabel = (p: string | undefined) =>
+    p === 'kavenegar' ? t('settings.kavenegar') : p === 'smsir' ? t('settings.smsir') : t('settings.mock');
 
   return (
     <div className="space-y-5 animate-fade-in">
@@ -157,13 +158,14 @@ export default function SettingsPage() {
       <Card>
         <CardHeader title={t('settings.smsGateway')} subtitle={t('settings.smsProviderSecure')}
           action={<span className={`badge ${smsMode?.testMode ? 'badge-draft' : 'badge-active'}`}>
-            {smsMode?.testMode ? t('settings.testSimulated') : `${smsMode?.provider === 'kavenegar' ? t('settings.kavenegar') : t('settings.mock')} ${t('settings.live')}`}
+            {smsMode?.testMode ? t('settings.testSimulated') : `${providerLabel(smsMode?.provider)} ${t('settings.live')}`}
           </span>} />
         <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label={t('settings.provider')}>
             <select className="input" value={s.sms_provider} onChange={(e) => update('sms_provider', e.target.value)}>
               <option value="mock">{t('settings.mock')}</option>
               <option value="kavenegar">{t('settings.kavenegar')}</option>
+              <option value="smsir">{t('settings.smsir')}</option>
             </select>
           </Field>
           <Field label={t('settings.testMode')}>
@@ -173,11 +175,12 @@ export default function SettingsPage() {
             </select>
           </Field>
           <Field label={t('settings.senderLine')}>
-            <input className="input" value={s.sms_sender} onChange={(e) => update('sms_sender', e.target.value)} placeholder={t('settings.senderPlaceholder')} />
+            <input className="input" dir="ltr" value={s.sms_sender} onChange={(e) => update('sms_sender', e.target.value)} placeholder={s.sms_provider === 'smsir' ? '30004505000017' : t('settings.senderPlaceholder')} />
+            {s.sms_provider === 'smsir' && <p className="text-xs text-ink-400 mt-1">{t('settings.smsirLineHint')}</p>}
           </Field>
           <Field label={t('settings.apiKey')}>
             <input className="input" type="password" value={s.sms_api_key} onChange={(e) => update('sms_api_key', e.target.value)} placeholder={t('settings.apiKeyPlaceholder')} />
-            <p className="text-xs text-ink-400 mt-1">{t('settings.neverExposed')}</p>
+            <p className="text-xs text-ink-400 mt-1">{s.sms_provider === 'smsir' ? `${t('settings.neverExposed')} ${t('settings.smsirKeyHint')}` : t('settings.neverExposed')}</p>
           </Field>
           <div className="md:col-span-2 flex items-center gap-3 pt-2">
             <button onClick={testConnection} disabled={smsTesting} className="btn-secondary">

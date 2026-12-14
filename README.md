@@ -34,7 +34,7 @@ Built with a modular architecture so additional features can be added later. No 
 - **Message editor** with reusable templates and personalization placeholders: `{name}`, `{points}`, `{tier}`, `{total_spent}`, `{last_visit}`.
 - **Scheduling** campaigns for a future date; campaign history with per-recipient delivery status.
 - **Duplicate send prevention** — a campaign can only be sent once.
-- **Provider abstraction**: a mock provider (simulated, clearly labelled) and a Kavenegar-compatible provider for real Iranian SMS gateways.
+- **Provider abstraction**: a mock provider (simulated, clearly labelled), a **sms.ir** provider (official v1 REST API), and a Kavenegar-compatible provider for real Iranian SMS gateways.
 - **Test mode**: when enabled, no real SMS is sent; messages are simulated and labelled as such.
 - **Consent & opt-out**: customers without SMS consent or who opted out are always excluded. The exclusion count is shown.
 
@@ -96,7 +96,7 @@ cp .env.example .env
 ```
 The defaults work out of the box. Key settings:
 - `JWT_SECRET` — **change this** to a long random string in production.
-- `SMS_PROVIDER` / `SMS_API_KEY` — leave as `mock` to start (simulated sends).
+- `SMS_PROVIDER` / `SMS_API_KEY` — leave as `mock` to start (simulated sends). Use `SMS_PROVIDER=smsir` with your sms.ir API key and line number (`SMS_LINE`, e.g. `30004505000017`), or `SMS_PROVIDER=kavenegar`, for real sending. `SMSIR_API_KEY` / `SMSIR_LINE_NUMBER` are accepted as sms.ir-specific aliases.
 - `SMS_TEST_MODE` — `true` (default) simulates all sends; set to `false` only with a real gateway.
 
 ### 3. Run the application
@@ -174,7 +174,7 @@ All of the following are configurable from **Settings** (admin only) — no code
 - **Currency** — Toman (default) or Rial, with explicit Toman→Rial conversion rate.
 - **Loyalty rules** — points-per-unit, spending-unit threshold, milestone bonuses, repeat-visit bonus, birthday points, point expiration.
 - **Loyalty tiers** — name, color, qualification criteria (lifetime spending / total visits / loyalty points), and which is the default.
-- **SMS gateway** — provider (mock / Kavenegar), API key (securely stored), sender/line, and test mode toggle. A **Test Connection** button verifies the gateway.
+- **SMS gateway** — provider (mock / **sms.ir** / Kavenegar), API key (securely stored), sender/line (for sms.ir: the line number, e.g. `30004505000017`), and test mode toggle. A **Test Connection** button verifies the gateway (for sms.ir it checks your credit and confirms the line belongs to the account).
 - **SMS campaign settings** — default sender name.
 
 ---
