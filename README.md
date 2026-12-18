@@ -110,7 +110,7 @@ npm run dev
 - Backend API: `http://localhost:3000`
 - Frontend (Vite): `http://localhost:5173` (proxies `/api` to the backend)
 
-> 💡 The **network URL** (e.g. `http://192.168.1.5:5173`) that Vite prints on startup is also shown inside the app — on the login page and in the sidebar — with a copy button, so staff can open the CRM from other devices on the same network.
+> 💡 The **network URL** (e.g. `http://192.168.1.5:5173`) that Vite prints on startup is also shown inside the app — on the login page and in the sidebar — with a copy button and a **QR-code button** (📱), so staff can open the CRM from other devices on the same network. Tapping the QR button shows a scannable code; pointing a phone camera at it opens the app on that device. The QR is generated locally in the browser — no internet or external QR service needed.
 
 **Production mode** (single server serves the built frontend):
 ```bash

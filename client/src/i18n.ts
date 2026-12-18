@@ -63,6 +63,9 @@ const fa: Dict = {
   // ---- Network access (LAN URL for other devices) ----
   'network.title': 'دسترسی شبکه',
   'network.hint': 'برای باز کردن در دستگاه‌های دیگر، این نشانی را در مرورگر آن‌ها (متصل به همان شبکه) وارد کنید.',
+  'network.qr': 'نمایش کد QR',
+  'network.qrTitle': 'کد QR دسترسی شبکه',
+  'network.qrHint': 'با دوربین تلفن همراه اسکن کنید تا برنامه روی همان دستگاه باز شود (تلفن باید به همان شبکه متصل باشد).',
 
   // ---- Auth / Login ----
   'login.signIn': 'ورود',
