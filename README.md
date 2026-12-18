@@ -101,6 +101,8 @@ The defaults work out of the box. Key settings:
 
 ### 3. Run the application
 
+**One click:** double-click **`Start-Dev.bat`** (Windows) or run **`./start-dev.sh`** (macOS/Linux). It installs dependencies if needed, starts the backend + frontend, waits until the app is ready, and opens your browser automatically.
+
 **Development mode** (hot-reloading frontend + backend):
 ```bash
 npm run dev
@@ -108,12 +110,14 @@ npm run dev
 - Backend API: `http://localhost:3000`
 - Frontend (Vite): `http://localhost:5173` (proxies `/api` to the backend)
 
+> 💡 The **network URL** (e.g. `http://192.168.1.5:5173`) that Vite prints on startup is also shown inside the app — on the login page and in the sidebar — with a copy button, so staff can open the CRM from other devices on the same network.
+
 **Production mode** (single server serves the built frontend):
 ```bash
 npm run build
 npm start
 ```
-Then open **`http://localhost:3000`**.
+Then open **`http://localhost:3000`**. The server also prints its network URLs at startup so other devices on the LAN can connect.
 
 ### 4. Default login
 - **Username:** `admin`

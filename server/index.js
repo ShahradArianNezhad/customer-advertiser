@@ -3,6 +3,7 @@
 require('dotenv').config();
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -29,6 +30,20 @@ const campaign = require('./services/campaign');
 const customers = require('./services/customers');
 const loyalty = require('./services/loyalty');
 
+function lanAddresses() {
+  const addresses = [];
+  const interfaces = os.networkInterfaces();
+  for (const name of Object.keys(interfaces)) {
+    for (const net of interfaces[name] || []) {
+      const isV4 = net.family === 'IPv4' || net.family === 4;
+      if (isV4 && !net.internal && !addresses.includes(net.address)) {
+        addresses.push(net.address);
+      }
+    }
+  }
+  return addresses;
+}
+
 function buildApp() {
   const app = express();
 
@@ -41,6 +56,10 @@ function buildApp() {
 
   // Health check.
   app.get('/api/health', (req, res) => res.json({ ok: true, time: new Date().toISOString() }));
+
+  // LAN addresses so the frontend can display the network URL other devices
+  // on the same network use to open the app (shown on the login page/sidebar).
+  app.get('/api/network', (req, res) => res.json({ addresses: lanAddresses() }));
 
   app.use('/api/auth', authRoutes);
   app.use('/api/customers', customerRoutes);
@@ -98,6 +117,13 @@ function main() {
     // eslint-disable-next-line no-console
     // Never log credentials here (security requirement).
     console.log(`Beauty Clinic CRM server listening on http://localhost:${port}`);
+    // Mirror Vite's dev output so production runs also print reachable
+    // network URLs (only when this server is the one serving the frontend).
+    if (process.env.NODE_ENV === 'production') {
+      for (const address of lanAddresses()) {
+        console.log(`Beauty Clinic CRM network URL: http://${address}:${port}`);
+      }
+    }
   });
   startScheduler();
 }

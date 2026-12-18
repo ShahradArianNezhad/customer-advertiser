@@ -11,7 +11,7 @@ import { api, type DashboardData, type RevenuePoint } from '../api';
 import { formatCurrency, formatNumber, formatDate } from '../lib/format';
 import { Card, CardHeader, Loading, TierBadge } from '../components/ui';
 import { useAuth } from '../auth';
-import { useSettings } from './settings';
+import { useSettings } from './useSettings';
 import { t } from '../i18n';
 
 const TREATMENT_COLORS = ['#c96b5d', '#e08a7d', '#b3afa6', '#8a857c', '#eeb0a6', '#d6d4cf', '#c96b5d'];

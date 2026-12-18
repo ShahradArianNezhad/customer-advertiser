@@ -5,6 +5,7 @@ import { useAuth } from '../auth';
 import { useToast } from '../toast';
 import { errorMessage } from '../lib/format';
 import { BRAND, t } from '../i18n';
+import NetworkUrl from '../components/NetworkUrl';
 
 export default function Login() {
   const { login } = useAuth();
@@ -113,6 +114,8 @@ export default function Login() {
           <p className="text-xs text-ink-400 mt-6 text-center">
             {BRAND.appName} · {BRAND.sidebarTagline}
           </p>
+
+          <NetworkUrl className="mt-4" />
         </div>
       </div>
     </div>

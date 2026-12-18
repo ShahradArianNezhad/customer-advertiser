@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, type Settings, type LoyaltyTier } from '../api';
 import { Card, CardHeader, Loading } from '../components/ui';
 import { useToast } from '../toast';
-import { useSettings } from './settings';
+import { useSettings } from './useSettings';
 import { Plus, Trash2, Zap, CheckCircle2 } from 'lucide-react';
 import { t } from '../i18n';
 

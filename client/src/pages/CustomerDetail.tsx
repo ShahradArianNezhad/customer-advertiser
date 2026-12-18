@@ -9,7 +9,7 @@ import { formatCurrency, formatDate, formatDateTime, formatNumber, daysSince } f
 import { Card, CardHeader, Loading, EmptyState, TierBadge, Modal } from '../components/ui';
 import { JalaliDatePicker } from '../components/JalaliDatePicker';
 import { useToast } from '../toast';
-import { useSettings } from './settings';
+import { useSettings } from './useSettings';
 import { t, tierLabel } from '../i18n';
 
 type Tab = 'overview' | 'treatments' | 'payments' | 'loyalty' | 'campaigns' | 'notes';

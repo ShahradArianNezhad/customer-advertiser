@@ -7,7 +7,7 @@ import { api, type CustomerListResult } from '../api';
 import { formatCurrency, formatNumber, formatDate } from '../lib/format';
 import { Card, Loading, EmptyState, TierBadge } from '../components/ui';
 import { useToast } from '../toast';
-import { useSettings } from './settings';
+import { useSettings } from './useSettings';
 import { t } from '../i18n';
 
 const SORTS = [
