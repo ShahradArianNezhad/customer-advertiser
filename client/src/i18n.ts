@@ -60,6 +60,10 @@ const fa: Dict = {
   'nav.signOut': 'خروج',
   'nav.menu': 'فهرست',
 
+  // ---- Network access (LAN URL for other devices) ----
+  'network.title': 'دسترسی شبکه',
+  'network.hint': 'برای باز کردن در دستگاه‌های دیگر، این نشانی را در مرورگر آن‌ها (متصل به همان شبکه) وارد کنید.',
+
   // ---- Auth / Login ----
   'login.signIn': 'ورود',
   'login.signingIn': 'در حال ورود…',

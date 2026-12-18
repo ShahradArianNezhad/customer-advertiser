@@ -6,6 +6,7 @@ import {
 import { useAuth } from '../auth';
 import { useToast } from '../toast';
 import { BRAND, t } from '../i18n';
+import NetworkUrl from './NetworkUrl';
 import { type ReactNode, useState } from 'react';
 
 interface NavItem {
@@ -88,6 +89,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="px-3 py-4 border-t border-cream-200">
+          <NetworkUrl variant="compact" className="px-2 pb-3" />
           <div className="flex items-center gap-2.5 px-2 py-2">
             <div className="w-8 h-8 rounded-full bg-rose-200 flex items-center justify-center text-rose-600 font-semibold text-sm">
               {initial}
@@ -170,6 +172,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             </nav>
 
             <div className="px-3 pb-4 pt-1 border-t border-cream-200 shrink-0">
+              <NetworkUrl variant="compact" className="px-2 pb-2" />
               <div className="flex items-center gap-2.5 px-2 py-2">
                 <div className="w-8 h-8 rounded-full bg-rose-200 flex items-center justify-center text-rose-600 font-semibold text-sm">
                   {initial}
